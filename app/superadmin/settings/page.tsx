@@ -50,7 +50,7 @@ export default function SuperAdminSettingsPage() {
       });
       if (res.ok) {
         const data = await res.json();
-        if (data.settings) setSettings(data.settings);
+        if (data.settings) setSettings((prev) => ({ ...prev, ...data.settings }));
       }
     } catch (err) {
       console.error(err);
