@@ -503,9 +503,17 @@ export default function TrainerTasks() {
                       {/* Student Identity */}
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="h-12 w-12 rounded-2xl bg-[#2A0066]/10 text-[#2A0066] group-hover:bg-[#2A0066] group-hover:text-white transition-colors font-black text-base flex items-center justify-center shrink-0">
-                            {student.fullName?.charAt(0).toUpperCase() || "S"}
-                          </div>
+                          {student.photoURL ? (
+                            <img
+                              src={student.photoURL}
+                              alt={student.fullName || "Student"}
+                              className="h-12 w-12 rounded-2xl object-cover border border-slate-200 shrink-0"
+                            />
+                          ) : (
+                            <div className="h-12 w-12 rounded-2xl bg-[#2A0066]/10 text-[#2A0066] group-hover:bg-[#2A0066] group-hover:text-white transition-colors font-black text-base flex items-center justify-center shrink-0">
+                              {student.fullName?.charAt(0).toUpperCase() || "S"}
+                            </div>
+                          )}
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5 flex-wrap">
                               <h3 className="font-black text-slate-900 text-sm sm:text-base truncate group-hover:text-[#2A0066] transition-colors">
@@ -587,9 +595,17 @@ export default function TrainerTasks() {
           {/* Selected Student Banner */}
           <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-4">
-              <div className="h-12 w-12 rounded-2xl bg-[#2A0066] text-white font-black text-lg flex items-center justify-center shadow-md shadow-[#2A0066]/20 shrink-0">
-                {selectedStudent.fullName?.charAt(0).toUpperCase() || "S"}
-              </div>
+              {selectedStudent.photoURL ? (
+                <img
+                  src={selectedStudent.photoURL}
+                  alt={selectedStudent.fullName || "Student"}
+                  className="h-12 w-12 rounded-2xl object-cover border border-slate-200 shadow-md shadow-[#2A0066]/10 shrink-0"
+                />
+              ) : (
+                <div className="h-12 w-12 rounded-2xl bg-[#2A0066] text-white font-black text-lg flex items-center justify-center shadow-md shadow-[#2A0066]/20 shrink-0">
+                  {selectedStudent.fullName?.charAt(0).toUpperCase() || "S"}
+                </div>
+              )}
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <h2 className="text-lg font-black text-slate-900">

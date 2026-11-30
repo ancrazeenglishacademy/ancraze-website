@@ -30,6 +30,7 @@ interface Student {
   id: string;
   fullName: string;
   email: string;
+  photoURL?: string | null;
   loginId?: string;
   role: string;
   isBlocked?: boolean;
@@ -461,9 +462,17 @@ export default function SuperAdminStudentsPage() {
                       </td>
                       <td className="px-4 py-4">
                         <div className="flex items-center gap-3">
-                          <div className="h-9 w-9 rounded-xl bg-[#2A0066]/10 text-[#2A0066] font-black text-xs flex items-center justify-center">
-                            {s.fullName?.charAt(0) || "S"}
-                          </div>
+                          {s.photoURL ? (
+                            <img
+                              src={s.photoURL}
+                              alt={s.fullName || "Student"}
+                              className="h-9 w-9 rounded-xl object-cover border border-slate-200 shrink-0"
+                            />
+                          ) : (
+                            <div className="h-9 w-9 rounded-xl bg-[#2A0066]/10 text-[#2A0066] font-black text-xs flex items-center justify-center shrink-0">
+                              {s.fullName?.charAt(0) || "S"}
+                            </div>
+                          )}
                           <div>
                             <div className="flex items-center gap-2 flex-wrap">
                               <p className="font-bold text-slate-900 text-xs sm:text-sm">{s.fullName}</p>

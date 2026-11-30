@@ -578,9 +578,17 @@ export default function TrainerProgressPage() {
                   {/* Top Student Identity & Score Badge */}
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="h-11 w-11 rounded-2xl bg-[#2A0066]/10 text-[#2A0066] font-black text-sm flex items-center justify-center shrink-0">
-                        {s.fullName?.charAt(0) || "S"}
-                      </div>
+                      {s.photoURL ? (
+                        <img
+                          src={s.photoURL}
+                          alt={s.fullName || "Student"}
+                          className="h-11 w-11 rounded-2xl object-cover border border-slate-200 shrink-0"
+                        />
+                      ) : (
+                        <div className="h-11 w-11 rounded-2xl bg-[#2A0066]/10 text-[#2A0066] font-black text-sm flex items-center justify-center shrink-0">
+                          {s.fullName?.charAt(0) || "S"}
+                        </div>
+                      )}
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <h3 className="font-bold text-slate-900 text-sm truncate">

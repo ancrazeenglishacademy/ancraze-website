@@ -576,11 +576,19 @@ export default function StudentsPage() {
                       </td>
                       <td className="px-4 py-3 sm:py-3.5">
                         <div className="flex items-center gap-3">
-                          <div className="h-9 w-9 bg-[#2A0066]/5 rounded-xl flex items-center justify-center text-[#2A0066] font-black text-sm border border-[#2A0066]/10">
-                            {student.fullName
-                              ? student.fullName.charAt(0).toUpperCase()
-                              : "U"}
-                          </div>
+                          {student.photoURL ? (
+                            <img
+                              src={student.photoURL}
+                              alt={student.fullName || "Student"}
+                              className="h-9 w-9 rounded-xl object-cover border border-slate-200 shrink-0"
+                            />
+                          ) : (
+                            <div className="h-9 w-9 bg-[#2A0066]/5 rounded-xl flex items-center justify-center text-[#2A0066] font-black text-sm border border-[#2A0066]/10 shrink-0">
+                              {student.fullName
+                                ? student.fullName.charAt(0).toUpperCase()
+                                : "U"}
+                            </div>
+                          )}
                           <div>
                             <div className="flex items-center gap-2 flex-wrap">
                               <p className="font-bold text-slate-900 leading-none">

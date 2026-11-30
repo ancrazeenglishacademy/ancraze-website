@@ -139,9 +139,17 @@ export default function TrainerStudents() {
                   >
                     {/* Student Info */}
                     <div className="col-span-5 flex items-center gap-4 w-full">
-                      <div className="h-11 w-11 bg-[#2A0066]/5 rounded-2xl flex shrink-0 items-center justify-center text-[#2A0066] group-hover:bg-[#2A0066] group-hover:text-white transition-all font-black text-sm border border-[#2A0066]/10">
-                        {student.fullName ? student.fullName.charAt(0).toUpperCase() : "U"}
-                      </div>
+                      {student.photoURL ? (
+                        <img
+                          src={student.photoURL}
+                          alt={student.fullName || "Student"}
+                          className="h-11 w-11 rounded-2xl object-cover border border-slate-200 shrink-0"
+                        />
+                      ) : (
+                        <div className="h-11 w-11 bg-[#2A0066]/5 rounded-2xl flex shrink-0 items-center justify-center text-[#2A0066] group-hover:bg-[#2A0066] group-hover:text-white transition-all font-black text-sm border border-[#2A0066]/10">
+                          {student.fullName ? student.fullName.charAt(0).toUpperCase() : "U"}
+                        </div>
+                      )}
                       <div className="min-w-0 pr-4">
                         <h4 className="text-sm font-black text-slate-900 truncate tracking-tight">{student.fullName}</h4>
                         <p className="text-[11px] text-slate-400 truncate mt-0.5">{student.email}</p>
