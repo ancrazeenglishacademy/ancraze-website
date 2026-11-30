@@ -81,6 +81,10 @@ export async function GET(request: NextRequest) {
         ? pData.watchedModuleIds
         : [];
       const updatedAt = toIsoString(pData?.updatedAt);
+      const lastDayId: string | null = pData?.lastDayId || null;
+      const lastModuleId: string | null = pData?.lastModuleId || null;
+      const lastPositionSec: number =
+        typeof pData?.lastPositionSec === 'number' ? pData.lastPositionSec : 0;
 
       return NextResponse.json(
         {
@@ -89,11 +93,18 @@ export async function GET(request: NextRequest) {
           courseId,
           startedAt,
           watchedModuleIds,
+          lastDayId,
+          lastModuleId,
+          lastPositionSec,
+          lastOpenedCourseId: userData?.lastOpenedCourseId || null,
           updatedAt,
           progress: {
             courseId,
             startedAt,
             watchedModuleIds,
+            lastDayId,
+            lastModuleId,
+            lastPositionSec,
             updatedAt,
           },
         },
@@ -114,6 +125,9 @@ export async function GET(request: NextRequest) {
         courseId: string;
         startedAt: string | null;
         watchedModuleIds: string[];
+        lastDayId: string | null;
+        lastModuleId: string | null;
+        lastPositionSec: number;
         updatedAt: string | null;
       }
     > = {};
@@ -131,6 +145,10 @@ export async function GET(request: NextRequest) {
           watchedModuleIds: Array.isArray(entry?.watchedModuleIds)
             ? entry.watchedModuleIds
             : [],
+          lastDayId: entry?.lastDayId || null,
+          lastModuleId: entry?.lastModuleId || null,
+          lastPositionSec:
+            typeof entry?.lastPositionSec === 'number' ? entry.lastPositionSec : 0,
           updatedAt: toIsoString(entry?.updatedAt),
         };
       }
@@ -150,6 +168,10 @@ export async function GET(request: NextRequest) {
         watchedModuleIds: Array.isArray(data?.watchedModuleIds)
           ? data.watchedModuleIds
           : [],
+        lastDayId: data?.lastDayId || null,
+        lastModuleId: data?.lastModuleId || null,
+        lastPositionSec:
+          typeof data?.lastPositionSec === 'number' ? data.lastPositionSec : 0,
         updatedAt: toIsoString(data?.updatedAt),
       };
     });
@@ -158,6 +180,7 @@ export async function GET(request: NextRequest) {
       {
         success: true,
         studentId,
+        lastOpenedCourseId: userData?.lastOpenedCourseId || null,
         progress: progressMap,
       },
       { status: 200 }
@@ -192,6 +215,10 @@ export async function POST(request: NextRequest) {
       moduleIds,
       watched = true,
       initializeStartDate = true,
+      lastDayId,
+      lastModuleId,
+      lastPositionSec,
+      setLastOpenedCourse = false,
     } = body;
 
     if (!studentId || !courseId) {
@@ -256,6 +283,15 @@ export async function POST(request: NextRequest) {
       if (startedAtValue) {
         updatePayload.startedAt = startedAtValue;
       }
+      if (typeof lastDayId === 'string' && lastDayId.trim()) {
+        updatePayload.lastDayId = lastDayId.trim();
+      }
+      if (typeof lastModuleId === 'string' && lastModuleId.trim()) {
+        updatePayload.lastModuleId = lastModuleId.trim();
+      }
+      if (typeof lastPositionSec === 'number' && Number.isFinite(lastPositionSec) && lastPositionSec >= 0) {
+        updatePayload.lastPositionSec = Math.floor(lastPositionSec);
+      }
 
       if (targetModules.length > 0) {
         updatePayload.watchedModuleIds =
@@ -268,6 +304,10 @@ export async function POST(request: NextRequest) {
 
       tx.set(progressRef, updatePayload, { merge: true });
 
+      if (setLastOpenedCourse || lastModuleId || lastDayId) {
+        tx.set(userRef, { lastOpenedCourseId: courseId }, { merge: true });
+      }
+
       const resolvedStartIso =
         toIsoString(existingData?.startedAt) ||
         toIsoString(userData?.courseEnrollments?.[courseId]?.startedAt) ||
@@ -277,6 +317,14 @@ export async function POST(request: NextRequest) {
       return {
         startedAt: resolvedStartIso,
         watchedModuleIds: nextWatchedModuleIds,
+        lastDayId: updatePayload.lastDayId || existingData?.lastDayId || null,
+        lastModuleId: updatePayload.lastModuleId || existingData?.lastModuleId || null,
+        lastPositionSec:
+          typeof updatePayload.lastPositionSec === 'number'
+            ? updatePayload.lastPositionSec
+            : typeof existingData?.lastPositionSec === 'number'
+            ? existingData.lastPositionSec
+            : 0,
       };
     });
 
@@ -287,6 +335,17 @@ export async function POST(request: NextRequest) {
         courseId,
         startedAt: result.startedAt,
         watchedModuleIds: result.watchedModuleIds,
+        lastDayId: result.lastDayId,
+        lastModuleId: result.lastModuleId,
+        lastPositionSec: result.lastPositionSec,
+        progress: {
+          courseId,
+          startedAt: result.startedAt,
+          watchedModuleIds: result.watchedModuleIds,
+          lastDayId: result.lastDayId,
+          lastModuleId: result.lastModuleId,
+          lastPositionSec: result.lastPositionSec,
+        },
       },
       { status: 200 }
     );

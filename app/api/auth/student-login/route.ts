@@ -5,12 +5,34 @@ interface StudentLoginRequest {
     email: string;
     loginId: string;
     deviceId?: string;
+    deviceName?: string;
+    deviceManufacturer?: string;
+    deviceModel?: string;
+    deviceOs?: string;
+    deviceInfo?: {
+        deviceName?: string;
+        manufacturer?: string;
+        brand?: string;
+        modelName?: string;
+        modelId?: string;
+        osName?: string;
+        osVersion?: string;
+    };
 }
 
 export async function POST(request: NextRequest) {
     try {
         const body: StudentLoginRequest = await request.json();
-        const { email, loginId, deviceId } = body;
+        const {
+            email,
+            loginId,
+            deviceId,
+            deviceName,
+            deviceManufacturer,
+            deviceModel,
+            deviceOs,
+            deviceInfo,
+        } = body;
 
         if (!email || !loginId) {
             return NextResponse.json(
@@ -48,17 +70,63 @@ export async function POST(request: NextRequest) {
         // Check if student is blocked
         if (userData.isBlocked === true) {
             return NextResponse.json(
-                { error: 'Your account has been blocked. Please contact support.' },
+                { error: 'Your account has been blocked. Please contact support.', message: 'Your account has been blocked. Please contact support.' },
                 { status: 403 }
             );
         }
 
-        // Multi-device session support: store deviceId and lastLoginAt as non-blocking session metadata
+        const isExemptFromDeviceLock = Boolean(
+            userData.role === 'trainer' ||
+            userData.role === 'admin' ||
+            userData.role === 'superadmin' ||
+            userData.isTrainerPreviewAccount ||
+            userData.trainerPreviewAccount
+        );
+
+        // Single-device login enforcement for students
+        if (!isExemptFromDeviceLock && userData.deviceId) {
+            if (!deviceId || userData.deviceId !== deviceId) {
+                const msg =
+                    'Only one device is allowed to login at a time. Please log out from your previous device or contact Super Admin to reset your device.';
+                return NextResponse.json(
+                    {
+                        success: false,
+                        code: 'DEVICE_LOCKED',
+                        error: msg,
+                        message: msg,
+                    },
+                    { status: 403 }
+                );
+            }
+        }
+
+        const resolvedManufacturer =
+            deviceManufacturer || deviceInfo?.manufacturer || deviceInfo?.brand || null;
+        const resolvedModel =
+            deviceModel || deviceInfo?.modelName || deviceInfo?.modelId || null;
+        const resolvedOs =
+            deviceOs ||
+            [deviceInfo?.osName, deviceInfo?.osVersion].filter(Boolean).join(' ') ||
+            null;
+        const resolvedDeviceName =
+            deviceName ||
+            deviceInfo?.deviceName ||
+            [resolvedManufacturer, resolvedModel].filter(Boolean).join(' ') ||
+            null;
+
+        // Store active device metadata and lastLoginAt
         const loginMetadataUpdate: Record<string, any> = {
             lastLoginAt: new Date(),
         };
         if (deviceId) {
             loginMetadataUpdate.deviceId = deviceId;
+            loginMetadataUpdate.deviceName = resolvedDeviceName;
+            loginMetadataUpdate.deviceManufacturer = resolvedManufacturer;
+            loginMetadataUpdate.deviceModel = resolvedModel;
+            loginMetadataUpdate.deviceOs = resolvedOs;
+            if (deviceInfo) {
+                loginMetadataUpdate.deviceInfo = deviceInfo;
+            }
         }
         await userDoc.ref.update(loginMetadataUpdate);
 
@@ -109,7 +177,12 @@ export async function POST(request: NextRequest) {
             isTrainerPreviewAccount: Boolean(userData.isTrainerPreviewAccount || userData.trainerPreviewAccount),
             isBlocked: userData.isBlocked || false,
             enrolledCourses,
-            deviceId: userData.deviceId || deviceId,
+            deviceId: deviceId || userData.deviceId || null,
+            deviceName: resolvedDeviceName || userData.deviceName || null,
+            deviceManufacturer: resolvedManufacturer || userData.deviceManufacturer || null,
+            deviceModel: resolvedModel || userData.deviceModel || null,
+            deviceOs: resolvedOs || userData.deviceOs || null,
+            lastOpenedCourseId: userData.lastOpenedCourseId || null,
             createdAt: userData.createdAt || null,
             createdByAdminName: userData.createdByAdminName || null,
             photoURL: userData.photoURL || null,

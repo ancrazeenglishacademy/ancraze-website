@@ -20,6 +20,10 @@ interface StudentMonitor {
   email: string;
   loginId?: string;
   deviceId?: string | null;
+  deviceName?: string | null;
+  deviceManufacturer?: string | null;
+  deviceModel?: string | null;
+  deviceOs?: string | null;
   lastLoginAt?: string | null;
   enrolledCoursesDetails?: any[];
   trainerName?: string;
@@ -55,7 +59,7 @@ export default function StudentMonitoringPage() {
   };
 
   const handleResetDevice = async (studentId: string, studentName: string) => {
-    if (!confirm(`Clear the recorded last-login device for ${studentName}? (Students can log in from multiple devices regardless.)`)) return;
+    if (!confirm(`Reset the bound device for ${studentName}? They will be able to log in on a new device.`)) return;
 
     try {
       setResettingId(studentId);
@@ -97,7 +101,7 @@ export default function StudentMonitoringPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black text-slate-900 tracking-tight">Student Activity & Device Monitoring</h1>
-          <p className="text-xs text-slate-500 font-medium">Track last login activity and device, trainer preview accounts, and every course each student is enrolled in. Students may log in from multiple devices.</p>
+          <p className="text-xs text-slate-500 font-medium">Track bound devices, last login activity, trainer preview accounts, and enrolled courses. Students are restricted to one active device at a time.</p>
         </div>
         <button
           onClick={() => fetchMonitoringData()}
@@ -183,9 +187,21 @@ export default function StudentMonitoringPage() {
                     </td>
                     <td className="px-6 py-4">
                       {s.deviceId ? (
-                        <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-700">
-                          <Smartphone size={14} className="text-emerald-600" />
-                          <span className="font-mono text-[11px] truncate max-w-[140px]">{s.deviceId}</span>
+                        <div className="space-y-0.5 max-w-[180px]">
+                          <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-700">
+                            <Smartphone size={14} className="text-emerald-600 shrink-0" />
+                            <span className="truncate">
+                              {s.deviceName ||
+                                [s.deviceManufacturer, s.deviceModel].filter(Boolean).join(" ") ||
+                                s.deviceId}
+                            </span>
+                          </div>
+                          {(s.deviceManufacturer || s.deviceModel || s.deviceOs) && (
+                            <p className="text-[10px] text-slate-500 truncate">
+                              {[s.deviceManufacturer, s.deviceModel, s.deviceOs].filter(Boolean).join(" · ")}
+                            </p>
+                          )}
+                          <p className="font-mono text-[10px] text-slate-400 truncate">{s.deviceId}</p>
                         </div>
                       ) : (
                         <span className="text-slate-400 text-xs font-medium italic">No device recorded</span>

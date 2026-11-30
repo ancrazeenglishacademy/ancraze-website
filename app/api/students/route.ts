@@ -572,6 +572,12 @@ export async function PATCH(request: NextRequest) {
       }
       if (resetDeviceId) {
         bulkUpdate.deviceId = null;
+        bulkUpdate.deviceName = null;
+        bulkUpdate.deviceManufacturer = null;
+        bulkUpdate.deviceModel = null;
+        bulkUpdate.deviceOs = null;
+        bulkUpdate.deviceInfo = null;
+        bulkUpdate.deviceResetAt = new Date();
       }
       if (isTrainerPreviewAccount !== undefined || trainerPreviewAccount !== undefined) {
         bulkUpdate.isTrainerPreviewAccount = Boolean(
@@ -604,7 +610,15 @@ export async function PATCH(request: NextRequest) {
     if (email) updateData.email = email;
     if (phone !== undefined) updateData.phone = phone;
     if (enrolledCourses) updateData.enrolledCourses = enrolledCourses;
-    if (resetDeviceId) updateData.deviceId = null; // Option to clear deviceId for student
+    if (resetDeviceId) {
+      updateData.deviceId = null;
+      updateData.deviceName = null;
+      updateData.deviceManufacturer = null;
+      updateData.deviceModel = null;
+      updateData.deviceOs = null;
+      updateData.deviceInfo = null;
+      updateData.deviceResetAt = new Date();
+    }
     if (role) updateData.role = role;
     if (trainerId !== undefined) updateData.trainerId = trainerId;
     if (isBlocked !== undefined) {

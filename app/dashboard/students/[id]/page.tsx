@@ -26,6 +26,10 @@ interface Student {
   email: string;
   loginId: string;
   deviceId: string | null;
+  deviceName?: string | null;
+  deviceManufacturer?: string | null;
+  deviceModel?: string | null;
+  deviceOs?: string | null;
   enrolledCourses: string[];
   trainerId?: string;
   isTrainerPreviewAccount?: boolean;
@@ -146,7 +150,7 @@ export default function StudentDetailPage() {
   const handleResetDevice = async () => {
     if (
       !confirm(
-        "Clear this student's recorded last-login device? (Students can log in from multiple devices regardless.)",
+        "Reset this student's bound device? They will be able to log in on a new device and continue from where they left off.",
       )
     )
       return;
@@ -345,11 +349,19 @@ export default function StudentDetailPage() {
                   />
                   <div className="min-w-0 flex-1">
                     <p className="text-[10px] font-black text-slate-400 uppercase">
-                      Last Login Device
+                      Bound Mobile Device
                     </p>
                     <p className="text-xs font-bold text-slate-900 truncate">
-                      {student.deviceId || "No device linked"}
+                      {student.deviceName ||
+                        [student.deviceManufacturer, student.deviceModel].filter(Boolean).join(" ") ||
+                        student.deviceId ||
+                        "No device linked"}
                     </p>
+                    {student.deviceId && (
+                      <p className="font-mono text-[10px] text-slate-400 truncate mt-0.5">
+                        {student.deviceId}
+                      </p>
+                    )}
                   </div>
                 </div>
                 {student.deviceId && (
@@ -368,7 +380,7 @@ export default function StudentDetailPage() {
               </div>
               <p className="text-[10px] text-slate-400 mt-3 italic font-medium">
                 {student.deviceId
-                  ? "Last login device. Students can log in from multiple devices; clearing only removes this record."
+                  ? "Only one device is allowed per student account. Reset to allow login from a new device."
                   : "Student hasn't logged in yet."}
               </p>
             </div>
