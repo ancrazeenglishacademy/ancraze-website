@@ -29,21 +29,29 @@ const checkRateLimit = (ip: string) => {
   return true;
 };
 
-const checkApiKey = (request: NextRequest) => {
+const isAuthorized = async (request: NextRequest, targetUserId?: string) => {
   const apiKey = request.headers.get("x-api-key");
   const validApiKey = process.env.INTERNAL_API_KEY || process.env.NEXT_PUBLIC_INTERNAL_API_KEY;
-  if (!validApiKey) {
-    console.warn("⚠️ NO INTERNAL_API_KEY or NEXT_PUBLIC_INTERNAL_API_KEY is set in environment variables.");
-    return true; 
+  if (!validApiKey || apiKey === validApiKey) {
+    return true;
   }
-  return apiKey === validApiKey;
+
+  const authHeader = request.headers.get("authorization") || "";
+  const bearerToken = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+  if (bearerToken && adminAuth) {
+    try {
+      const decoded = await (adminAuth as any).verifyIdToken(bearerToken);
+      if (!targetUserId || decoded.uid === targetUserId) {
+        return true;
+      }
+    } catch {
+      return false;
+    }
+  }
+  return false;
 };
 
 export async function POST(request: NextRequest) {
-  if (!checkApiKey(request)) {
-    return NextResponse.json({ error: "Invalid API Key" }, { status: 401 });
-  }
-
   const ip = request.headers.get("x-forwarded-for") || "unknown";
   if (!checkRateLimit(ip)) {
     return NextResponse.json({ error: "Too many requests. Please try again later." }, { status: 429 });
@@ -59,6 +67,10 @@ export async function POST(request: NextRequest) {
 
     if (!userId) {
       return NextResponse.json({ error: "User ID is required" }, { status: 400 });
+    }
+
+    if (!(await isAuthorized(request, userId))) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     if (!fullName && !photoURL) {

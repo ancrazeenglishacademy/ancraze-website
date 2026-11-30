@@ -10,12 +10,27 @@ const ALLOWED_MIME_TYPES = new Set([
   "image/webp",
 ]);
 
-const checkApiKey = (request: NextRequest) => {
+const isAuthorized = async (request: NextRequest, targetUserId?: string) => {
   const apiKey = request.headers.get("x-api-key");
   const validApiKey =
     process.env.INTERNAL_API_KEY || process.env.NEXT_PUBLIC_INTERNAL_API_KEY;
-  if (!validApiKey) return true;
-  return apiKey === validApiKey;
+  if (!validApiKey || apiKey === validApiKey) return true;
+
+  const authHeader = request.headers.get("authorization") || "";
+  const bearerToken = authHeader.startsWith("Bearer ")
+    ? authHeader.slice(7).trim()
+    : "";
+  if (bearerToken && adminAuth) {
+    try {
+      const decoded = await adminAuth.verifyIdToken(bearerToken);
+      if (!targetUserId || decoded.uid === targetUserId) {
+        return true;
+      }
+    } catch {
+      return false;
+    }
+  }
+  return false;
 };
 
 const getExtensionFromMime = (mime: string) => {
@@ -25,10 +40,6 @@ const getExtensionFromMime = (mime: string) => {
 };
 
 export async function POST(request: NextRequest) {
-  if (!checkApiKey(request)) {
-    return NextResponse.json({ error: "Invalid API Key" }, { status: 401 });
-  }
-
   try {
     if (!adminAuth || !adminDb || !adminStorage) {
       return NextResponse.json(
@@ -79,6 +90,10 @@ export async function POST(request: NextRequest) {
         { error: "User ID is required" },
         { status: 400 }
       );
+    }
+
+    if (!(await isAuthorized(request, userId))) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     if (!ALLOWED_MIME_TYPES.has(mimeType)) {
