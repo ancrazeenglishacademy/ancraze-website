@@ -87,7 +87,7 @@ export async function POST(request: NextRequest) {
         if (!isExemptFromDeviceLock && userData.deviceId) {
             if (!deviceId || userData.deviceId !== deviceId) {
                 const msg =
-                    'Only one device is allowed to login at a time. Please log out from your previous device or contact Super Admin to reset your device.';
+                    'Only one device is allowed to login at a time. Please log out from your previous device or contact your trainer to reset your device.';
                 return NextResponse.json(
                     {
                         success: false,
