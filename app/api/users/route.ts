@@ -104,24 +104,31 @@ export async function PATCH(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { userId, role } = body;
+    const { userId, role, phone } = body;
 
-    if (!userId || !role) {
+    if (!userId || (!role && phone === undefined)) {
       return NextResponse.json(
-        { error: "User ID and Role are required" },
+        { error: "User ID and at least one field to update are required" },
         { status: 400 },
       );
     }
 
-    const allowedRoles = ["superadmin", "admin", "trainer", "student", "user"];
-    if (!allowedRoles.includes(role)) {
-      return NextResponse.json(
-        { error: "Invalid role provided." },
-        { status: 400 },
-      );
+    const updateData: Record<string, any> = {};
+    if (role) {
+      const allowedRoles = ["superadmin", "admin", "trainer", "student", "user"];
+      if (!allowedRoles.includes(role)) {
+        return NextResponse.json(
+          { error: "Invalid role provided." },
+          { status: 400 },
+        );
+      }
+      updateData.role = role;
+    }
+    if (phone !== undefined) {
+      updateData.phone = typeof phone === "string" ? phone.trim() : "";
     }
 
-    await (adminDb as any).collection("users").doc(userId).update({ role });
+    await (adminDb as any).collection("users").doc(userId).update(updateData);
 
     return NextResponse.json(
       {

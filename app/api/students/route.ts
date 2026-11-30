@@ -89,12 +89,41 @@ export async function GET(request: NextRequest) {
       }
 
       const data = doc.data();
+      let trainerObj: Record<string, any> | null = null;
+      if (data.trainerId) {
+        try {
+          const trainerDoc = await (adminDb as any)
+            .collection("users")
+            .doc(data.trainerId)
+            .get();
+          if (trainerDoc.exists) {
+            const tData = trainerDoc.data();
+            trainerObj = {
+              id: trainerDoc.id,
+              fullName: tData.fullName || "",
+              phone: tData.phone || tData.phoneNumber || "",
+              email: tData.email || "",
+            };
+          }
+        } catch (tErr) {
+          console.warn("Could not populate trainer details:", tErr);
+        }
+      }
+
       return NextResponse.json(
         {
           success: true,
           student: {
             id: doc.id,
             ...data,
+            ...(trainerObj
+              ? {
+                  trainer: trainerObj,
+                  trainerName: trainerObj.fullName,
+                  trainerPhone: trainerObj.phone,
+                  trainerEmail: trainerObj.email,
+                }
+              : {}),
             accountStatus: data.accountStatus || (data.isBlocked ? "frozen" : "active"),
             createdAt:
               data.createdAt?.toDate?.()?.toISOString() ||

@@ -15,6 +15,7 @@ import {
   Mail,
   Calendar,
   Layers,
+  Phone,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -22,6 +23,7 @@ interface StaffMember {
   id: string;
   fullName: string;
   email: string;
+  phone?: string;
   role: "admin" | "trainer" | "superadmin";
   assignedStudentCount?: number;
   createdAt: string;
@@ -42,8 +44,10 @@ export default function SuperAdminStaffPage() {
   // Form States
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [role, setRole] = useState<"admin" | "trainer">("trainer");
+  const [editPhone, setEditPhone] = useState("");
 
   useEffect(() => {
     fetchStaffAndWorkloads();
@@ -87,6 +91,7 @@ export default function SuperAdminStaffPage() {
         id: st.id,
         fullName: st.fullName,
         email: st.email,
+        phone: st.phone || st.phoneNumber || "",
         role: st.role,
         assignedStudentCount: workloadMap.get(st.id) || 0,
         createdAt: st.createdAt,
@@ -103,19 +108,23 @@ export default function SuperAdminStaffPage() {
   const handleCreateStaff = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!fullName || !email || !password) return;
+    if (role === "trainer" && !phone.trim()) {
+      alert("Please enter the trainer's mobile / WhatsApp number.");
+      return;
+    }
 
     try {
       setModalLoading(true);
       const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ fullName, email, password }),
+        body: JSON.stringify({ fullName, email, password, phone: phone.trim() || undefined }),
       });
 
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to create account");
 
-      // Update role
+      // Update role & phone
       const uid = data.user?.uid;
       if (uid) {
         await fetch("/api/users", {
@@ -124,13 +133,14 @@ export default function SuperAdminStaffPage() {
             "Content-Type": "application/json",
             "x-api-key": process.env.NEXT_PUBLIC_INTERNAL_API_KEY || "",
           },
-          body: JSON.stringify({ userId: uid, role }),
+          body: JSON.stringify({ userId: uid, role, phone: phone.trim() }),
         });
       }
 
       setShowAddModal(false);
       setFullName("");
       setEmail("");
+      setPhone("");
       setPassword("");
       await fetchStaffAndWorkloads();
     } catch (err: any) {
@@ -258,6 +268,11 @@ export default function SuperAdminStaffPage() {
                     <div>
                       <h3 className="font-bold text-slate-900 text-sm tracking-tight">{st.fullName}</h3>
                       <p className="text-[11px] text-slate-400 font-medium">{st.email}</p>
+                      {st.phone && (
+                        <p className="text-[11px] text-emerald-700 font-bold flex items-center gap-1 mt-0.5">
+                          <Phone size={11} /> {st.phone}
+                        </p>
+                      )}
                     </div>
                   </div>
 
@@ -307,10 +322,11 @@ export default function SuperAdminStaffPage() {
                   <button
                     onClick={() => {
                       setSelectedStaff(st);
+                      setEditPhone(st.phone || "");
                       setShowEditModal(true);
                     }}
                     className="p-2 text-slate-400 hover:text-[#2A0066] rounded-xl hover:bg-slate-50 transition"
-                    title="Change Role"
+                    title="Edit Staff Details"
                   >
                     <Edit2 size={15} />
                   </button>
@@ -380,6 +396,23 @@ export default function SuperAdminStaffPage() {
                     onChange={(e) => setEmail(e.target.value)}
                     className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 outline-none focus:border-[#2A0066]"
                   />
+                </div>
+
+                <div>
+                  <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">
+                    Mobile / WhatsApp Number {role === "trainer" ? "*" : "(Optional)"}
+                  </label>
+                  <input
+                    type="tel"
+                    required={role === "trainer"}
+                    placeholder="e.g. +91 9876543210"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 outline-none focus:border-[#2A0066]"
+                  />
+                  <p className="text-[10px] text-slate-400 font-medium mt-1">
+                    Used for &quot;Ask Trainer&quot; WhatsApp support in the mobile app
+                  </p>
                 </div>
 
                 <div>
@@ -454,7 +487,53 @@ export default function SuperAdminStaffPage() {
                 </button>
               </div>
 
-              <div className="space-y-2">
+              <div className="space-y-3">
+                <div>
+                  <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">
+                    Mobile / WhatsApp Number
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      type="tel"
+                      placeholder="e.g. +91 9876543210"
+                      value={editPhone}
+                      onChange={(e) => setEditPhone(e.target.value)}
+                      className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 outline-none focus:border-[#2A0066]"
+                    />
+                    <button
+                      type="button"
+                      disabled={modalLoading}
+                      onClick={async () => {
+                        if (!selectedStaff) return;
+                        try {
+                          setModalLoading(true);
+                          const res = await fetch("/api/users", {
+                            method: "PATCH",
+                            headers: {
+                              "Content-Type": "application/json",
+                              "x-api-key": process.env.NEXT_PUBLIC_INTERNAL_API_KEY || "",
+                            },
+                            body: JSON.stringify({ userId: selectedStaff.id, phone: editPhone.trim() }),
+                          });
+                          if (!res.ok) throw new Error("Failed to update phone number");
+                          setShowEditModal(false);
+                          await fetchStaffAndWorkloads();
+                        } catch (err: any) {
+                          alert(err.message || "Error updating phone");
+                        } finally {
+                          setModalLoading(false);
+                        }
+                      }}
+                      className="px-3 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold hover:bg-emerald-700 transition"
+                    >
+                      Save
+                    </button>
+                  </div>
+                </div>
+
+                <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block pt-2">
+                  Role
+                </label>
                 {["trainer", "admin", "superadmin"].map((r) => (
                   <button
                     key={r}
