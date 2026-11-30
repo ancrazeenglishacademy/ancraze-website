@@ -50,6 +50,7 @@ interface RawStudent {
   id: string;
   fullName: string;
   email: string;
+  photoURL?: string | null;
   loginId?: string;
   accountStatus?: string;
   isBlocked?: boolean;

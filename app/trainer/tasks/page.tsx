@@ -41,6 +41,7 @@ interface StudentRecord {
   id: string;
   fullName: string;
   email: string;
+  photoURL?: string | null;
   loginId?: string;
   isTrainerPreviewAccount?: boolean;
   enrolledCourses?: string[];

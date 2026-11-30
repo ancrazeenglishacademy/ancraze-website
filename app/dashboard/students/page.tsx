@@ -36,6 +36,7 @@ interface Student {
   isBlocked?: boolean;
   accountStatus?: string;
   isTrainerPreviewAccount?: boolean;
+  photoURL?: string | null;
   createdAt: string;
 }
 
