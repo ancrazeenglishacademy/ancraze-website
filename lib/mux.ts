@@ -260,14 +260,15 @@ export function getMuxAnimatedGifUrl(playbackId: string, options?: { start?: num
  * for web, mobile apps (React Native, Flutter, Swift/iOS AVPlayer, Kotlin/Android ExoPlayer).
  */
 export function formatModuleForStreaming(data: any, isLocked = false) {
-  let playbackId = data.playbackId || "";
-  let videoUrl = data.videoUrl || "";
-  let streamUrl = data.streamUrl || "";
+  let playbackId = data.playbackId || data.muxPlaybackId || data.playback_id || "";
+  let videoUrl = data.videoUrl || data.hlsUrl || "";
+  let streamUrl = data.streamUrl || data.hlsUrl || "";
   let thumbnailUrl = data.thumbnailUrl || "";
 
-  // If playbackId is empty, try extracting it from videoUrl (e.g. stream.mux.com/<id>.m3u8)
-  if (!playbackId && videoUrl) {
-    const match = videoUrl.match(/stream\.mux\.com\/([a-zA-Z0-9_-]+)(?:\.m3u8)?/);
+  // If playbackId is empty, try extracting it from videoUrl or streamUrl (e.g. stream.mux.com/<id>.m3u8)
+  const candidateUrl = videoUrl || streamUrl;
+  if (!playbackId && candidateUrl) {
+    const match = candidateUrl.match(/stream\.mux\.com\/([a-zA-Z0-9_-]+)(?:\.m3u8)?/);
     if (match && match[1]) {
       playbackId = match[1];
     }
@@ -460,20 +461,18 @@ export function computeCourseAccessAndLocking(options: {
     };
   }
 
-  // Unenrolled user: lock after first 3 preview videos
+  // Unenrolled user: first 3 days (Day 1, Day 2, Day 3) are free preview; lock from Day 4 onwards
   if (!isPurchased) {
-    let globalIdx = 0;
+    const FREE_TRIAL_DAYS = 3;
+    const unlockedDayIds = new Set<string>();
     const formattedDays = days.map((d: any, dIdx: number) => {
-      const dayMods = (d.modules || []).map((m: any) => {
-        const isLocked = globalIdx >= 3;
-        globalIdx++;
-        return {
-          ...attachDayTaskToModule(formatModuleForStreaming(m, isLocked), d, isLocked),
-          unlockDayNumber: dIdx + 1,
-          lockReason: isLocked ? "Enroll in this course to unlock full video access." : null,
-        };
-      });
-      const isDayLocked = dayMods.length > 0 ? dayMods.every((m: any) => m.isLocked) : dIdx >= 3;
+      const isDayLocked = dIdx >= FREE_TRIAL_DAYS;
+      if (!isDayLocked && d.id) unlockedDayIds.add(d.id);
+      const dayMods = (d.modules || []).map((m: any) => ({
+        ...attachDayTaskToModule(formatModuleForStreaming(m, isDayLocked), d, isDayLocked),
+        unlockDayNumber: dIdx + 1,
+        lockReason: isDayLocked ? "Enroll in this course to unlock full video access." : null,
+      }));
       return {
         ...d,
         ...formatDayTask(d, isDayLocked),
@@ -482,8 +481,11 @@ export function computeCourseAccessAndLocking(options: {
       };
     });
 
+    let unlockedVideosCount = 0;
     const formattedModules = modules.map((m: any, idx: number) => {
-      const isLocked = idx >= 3;
+      const isLocked =
+        days.length > 0 && m.day ? !unlockedDayIds.has(m.day) : idx >= FREE_TRIAL_DAYS;
+      if (!isLocked) unlockedVideosCount++;
       return {
         ...attachDayTaskToModule(formatModuleForStreaming(m, isLocked), dayMap.get(m.day), isLocked),
         unlockDayNumber: idx + 1,
@@ -498,8 +500,8 @@ export function computeCourseAccessAndLocking(options: {
         mode: isTrainerGuided ? "trainer_guided" : "daily_drip",
         isTrainerGuided,
         isPurchased: false,
-        unlockedDaysCount: Math.min(3, days.length || 3),
-        unlockedVideosCount: Math.min(3, modules.length),
+        unlockedDaysCount: Math.min(FREE_TRIAL_DAYS, days.length || FREE_TRIAL_DAYS),
+        unlockedVideosCount,
         totalDaysCount: days.length,
         totalVideosCount: modules.length,
       },
@@ -525,28 +527,21 @@ export function computeCourseAccessAndLocking(options: {
     const currentDayNumber = Math.floor((Date.now() + IST_OFFSET_MS) / (1000 * 60 * 60 * 24));
     const elapsedDays = Math.max(0, currentDayNumber - enrolledDayNumber);
 
-    // Day 1 of enrollment = 1 video unlocked; Day 2 = 2 videos unlocked, etc.
-    const manualUnlocked = Number(progress.unlockedVideosCount || progress.unlockedDaysCount || 0);
-    const unlockedVideosCount = Math.max(1, elapsedDays + 1, manualUnlocked);
+    // First 3 days are always open; Day 4+ unlocks day-by-day based on calendar days since enrollment.
+    const manualUnlocked = Number(progress.unlockedDaysCount || progress.unlockedVideosCount || 0);
+    const unlockedDaysCount = Math.max(3, elapsedDays + 1, manualUnlocked);
 
-    let globalVideoCounter = 0;
-    const unlockedModuleIds = new Set<string>();
-
+    const unlockedDayIds = new Set<string>();
     const formattedDays = days.map((d: any, dIdx: number) => {
-      const dayMods = (d.modules || []).map((m: any) => {
-        const videoIndex = globalVideoCounter;
-        globalVideoCounter++;
-        const isLocked = videoIndex >= unlockedVideosCount;
-        if (!isLocked && m.id) unlockedModuleIds.add(m.id);
-        return {
-          ...attachDayTaskToModule(formatModuleForStreaming(m, isLocked), d, isLocked),
-          unlockDayNumber: videoIndex + 1,
-          lockReason: isLocked
-            ? `Released 1 video per day. This video unlocks on Day ${videoIndex + 1}.`
-            : null,
-        };
-      });
-      const isDayLocked = dayMods.length > 0 ? dayMods.every((m: any) => m.isLocked) : dIdx >= unlockedVideosCount;
+      const isDayLocked = dIdx >= unlockedDaysCount;
+      if (!isDayLocked && d.id) unlockedDayIds.add(d.id);
+      const dayMods = (d.modules || []).map((m: any) => ({
+        ...attachDayTaskToModule(formatModuleForStreaming(m, isDayLocked), d, isDayLocked),
+        unlockDayNumber: dIdx + 1,
+        lockReason: isDayLocked
+          ? `Released day by day. This day unlocks on Day ${dIdx + 1}.`
+          : null,
+      }));
 
       return {
         ...d,
@@ -557,16 +552,16 @@ export function computeCourseAccessAndLocking(options: {
       };
     });
 
+    let unlockedVideosCount = 0;
     const formattedModules = modules.map((m: any, idx: number) => {
       const isLocked =
-        days.length > 0 && globalVideoCounter > 0
-          ? !unlockedModuleIds.has(m.id) && idx >= unlockedVideosCount
-          : idx >= unlockedVideosCount;
+        days.length > 0 && m.day ? !unlockedDayIds.has(m.day) : idx >= unlockedDaysCount;
+      if (!isLocked) unlockedVideosCount++;
       return {
         ...attachDayTaskToModule(formatModuleForStreaming(m, isLocked), dayMap.get(m.day), isLocked),
         unlockDayNumber: idx + 1,
         lockReason: isLocked
-          ? `Released 1 video per day. This video unlocks on Day ${idx + 1}.`
+          ? `Released day by day. This lesson unlocks on Day ${idx + 1}.`
           : null,
       };
     });
@@ -581,7 +576,7 @@ export function computeCourseAccessAndLocking(options: {
         enrolledAt: enrolledDate.toISOString(),
         currentCourseDay: elapsedDays + 1,
         unlockedVideosCount,
-        unlockedDaysCount: unlockedVideosCount,
+        unlockedDaysCount,
         totalDaysCount: days.length,
         totalVideosCount: modules.length,
       },
@@ -599,7 +594,7 @@ export function computeCourseAccessAndLocking(options: {
       completedDayIds.length
     );
     const storedUnlockedDays = Number(progress.unlockedDaysCount || 0);
-    const unlockedDaysCount = Math.max(1, storedUnlockedDays, 1 + completedTasksCount * 3);
+    const unlockedDaysCount = Math.max(3, storedUnlockedDays, 1 + completedTasksCount * 3);
 
     const unlockedDayIds = new Set<string>();
     const formattedDays = days.map((d: any, dIdx: number) => {
