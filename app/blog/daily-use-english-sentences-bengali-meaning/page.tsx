@@ -106,6 +106,18 @@ export default function ArticlePage() {
             <p key={text}>{text}</p>
           ))}
 
+          <div className="mt-10 rounded-3xl border border-slate-200 p-8">
+            <p className="text-xs font-black uppercase tracking-widest text-[#2A0066]">Read Next</p>
+            {blogPosts
+              .filter((p) => p.slug !== post.slug)
+              .map((p) => (
+                <Link key={p.slug} href={`/blog/${p.slug}`} className="block mt-3 group">
+                  <span className="block text-xl font-black text-slate-900 group-hover:text-[#2A0066] transition">{p.title}</span>
+                  <span className="block text-sm text-slate-600 mt-1">{p.description}</span>
+                </Link>
+              ))}
+          </div>
+
           <div className="mt-10 rounded-3xl bg-slate-50 border border-slate-200 p-8 text-center">
             <p className="font-bold text-slate-900">{callToAction}</p>
             <p className="font-black text-[#2A0066] mt-3">{signOff}</p>
