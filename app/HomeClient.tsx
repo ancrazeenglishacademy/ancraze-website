@@ -39,6 +39,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { headingLines } from "@/lib/headingLines";
+import { blogPosts } from "@/lib/blogPosts";
 import { useState, useEffect } from "react";
 import Cookies from "js-cookie";
 import studentAvatar from "@/public/student-avatar.png";
@@ -97,6 +98,7 @@ export default function LandingPage({ initialCourses = [] }: { initialCourses?: 
       <WhyChooseAncraze />
       <WhatWeProvide />
       <AboutUs />
+      <LatestArticles />
       <DownloadAppSection />
       {faculties.length > 0 && <OurFaculties faculties={faculties} />}
       <FAQSection />
@@ -892,6 +894,56 @@ function WhatWeProvide() {
 // ==========================================
 // 8. ABOUT US (PAGE 2)
 // ==========================================
+function LatestArticles() {
+  return (
+    <section id="blog" className="py-28 bg-slate-50 border-b border-slate-200/70 relative">
+      <div className="max-w-[1320px] mx-auto px-5 sm:px-6">
+        <div className="max-w-3xl mx-auto text-center space-y-4 mb-14">
+          <div className="inline-block px-3.5 py-1 bg-[#2A0066]/10 text-[#2A0066] rounded-full text-xs font-black uppercase tracking-widest">
+            LATEST ARTICLES
+          </div>
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900 tracking-tight">
+            Spoken English Tips for Bengali Speakers
+          </h2>
+          <p className="text-slate-600 text-base sm:text-lg font-medium leading-relaxed pt-1">
+            Read simple articles and practise daily to speak English with confidence.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+          {blogPosts.slice(0, 2).map((post) => (
+            <Link
+              key={post.slug}
+              href={`/blog/${post.slug}`}
+              className="flex flex-col bg-white border border-slate-200/80 rounded-3xl p-7 shadow-sm hover:shadow-xl hover:shadow-[#2A0066]/5 transition"
+            >
+              <p className="text-xs font-bold text-slate-500">{post.dateLabel}</p>
+              <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight leading-tight mt-3">
+                {post.title}
+              </h3>
+              <p className="text-sm text-slate-600 font-medium leading-relaxed mt-3 flex-1">
+                {post.description}
+              </p>
+              <span className="text-xs font-black uppercase tracking-widest text-[#2A0066] mt-6">
+                Read Article &rarr;
+              </span>
+            </Link>
+          ))}
+        </div>
+
+        <div className="text-center mt-10">
+          <Link
+            href="/blog"
+            className="inline-block px-8 py-4 bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 rounded-2xl font-bold text-xs uppercase tracking-wider transition shadow-sm"
+          >
+            View All Articles
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function AboutUs() {
   return (
     <section id="about" className="py-28 bg-white border-b border-slate-200/70 relative">

@@ -196,6 +196,18 @@ export default function ArticlePage() {
           <p>One day, you will realise that you are speaking English without translating every sentence in your mind.</p>
           <Quote>Remember: Don&apos;t translate Bengali into English. Train your mind to think in English!</Quote>
 
+          <div className="mt-10 rounded-3xl border border-slate-200 p-8">
+            <p className="text-xs font-black uppercase tracking-widest text-[#2A0066]">Read Next</p>
+            {blogPosts
+              .filter((p) => p.slug !== post.slug)
+              .map((p) => (
+                <Link key={p.slug} href={`/blog/${p.slug}`} className="block mt-3 group">
+                  <span className="block text-xl font-black text-slate-900 group-hover:text-[#2A0066] transition">{p.title}</span>
+                  <span className="block text-sm text-slate-600 mt-1">{p.description}</span>
+                </Link>
+              ))}
+          </div>
+
           <div className="mt-10 rounded-3xl bg-slate-50 border border-slate-200 p-8 text-center">
             <p className="font-bold text-slate-900">Want to improve your English-speaking skills? Join Ancraze English Academy and start your journey towards confident English communication.</p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-6">
