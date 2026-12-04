@@ -11,7 +11,6 @@ import {
   Globe,
   Download,
   Phone, 
-  Star,
   UserCheck,
   Clock,
   MessageSquare,
@@ -365,8 +364,8 @@ function Hero() {
                 </div>
               </div>
 
-              {/* Floating Badge 2: Speech Bubble (Top Right) */}
-              <div className="absolute top-6 right-6 z-20 bg-white/95 backdrop-blur-md px-3.5 py-2 rounded-2xl shadow-xl border border-white/60 flex items-center gap-2">
+              {/* Floating Badge 2: Speech Bubble (Bottom Right) */}
+              <div className="absolute bottom-5 right-5 z-20 bg-white/95 backdrop-blur-md px-3.5 py-2.5 rounded-2xl shadow-xl border border-white/60 flex items-center gap-2">
                 <span className="text-sm">🗣️</span>
                 <p className="text-[11px] font-black text-[#2A0066] leading-tight">
                   Taught in Bangla
@@ -381,15 +380,6 @@ function Hero() {
                 <div>
                   <p className="text-[9px] font-bold text-slate-400 uppercase leading-none">Practice</p>
                   <p className="text-xs font-black text-slate-900 leading-tight">Personal Trainer</p>
-                </div>
-              </div>
-
-              {/* Floating Badge 4: Rating (Bottom Right) */}
-              <div className="absolute bottom-5 right-5 z-20 bg-white/95 backdrop-blur-md px-3.5 py-2.5 rounded-2xl shadow-xl border border-white/60 flex items-center gap-2">
-                <Star size={15} className="fill-amber-400 text-amber-400" />
-                <div>
-                  <p className="text-[9px] font-bold text-slate-400 uppercase leading-none">Learners</p>
-                  <p className="text-xs font-black text-slate-900 leading-tight">4.9/5 Rating</p>
                 </div>
               </div>
             </div>
