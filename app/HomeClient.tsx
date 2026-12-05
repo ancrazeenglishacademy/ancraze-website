@@ -12,6 +12,7 @@ import {
   Download,
   Phone, 
   UserCheck,
+  Star,
   Clock,
   MessageSquare,
   Award,
@@ -40,6 +41,7 @@ import Link from "next/link";
 import { headingLines } from "@/lib/headingLines";
 import { blogPosts } from "@/lib/blogPosts";
 import { trackEvent } from "@/lib/analytics";
+import { GOOGLE_REVIEWS_URL } from "@/lib/googleReviews";
 import { useState, useEffect } from "react";
 import Cookies from "js-cookie";
 import studentAvatar from "@/public/student-avatar.png";
@@ -354,33 +356,52 @@ function Hero() {
                 />
               </div>
 
-              {/* Floating Badge 1: 20 Codes (Top Left) */}
-              <div className="absolute top-6 left-6 z-20 bg-white/95 backdrop-blur-md px-3.5 py-2 rounded-2xl shadow-xl border border-white/60 flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-[#2A0066] flex items-center justify-center text-white font-black text-xs shadow-md">
+              {/* Badge 1: 20 Codes (Top Left) */}
+              <div className="absolute z-20 h-11 w-[calc(50%-1.5rem)] sm:w-[11rem] bg-white/95 backdrop-blur-md px-2 min-[380px]:px-2.5 sm:px-3.5 rounded-2xl shadow-xl border border-white/60 flex items-center gap-1.5 min-[380px]:gap-2 top-3 left-3 sm:top-6 sm:left-6">
+                <div className="w-6 h-6 sm:w-7 sm:h-7 shrink-0 rounded-lg flex items-center justify-center shadow-md bg-[#2A0066] text-white font-black text-xs">
                   20
                 </div>
-                <div>
+                <div className="min-w-0">
                   <p className="text-[9px] font-bold text-slate-400 uppercase leading-none">Method</p>
-                  <p className="text-xs font-black text-slate-900 leading-tight">20 Codes Method</p>
+                  <p className="text-[10px] max-[340px]:text-[9px] sm:text-[11px] font-black text-slate-900 leading-tight whitespace-nowrap">20 Codes Method</p>
                 </div>
               </div>
 
-              {/* Floating Badge 2: Speech Bubble (Bottom Right) */}
-              <div className="absolute bottom-5 right-5 z-20 bg-white/95 backdrop-blur-md px-3.5 py-2.5 rounded-2xl shadow-xl border border-white/60 flex items-center gap-2">
-                <span className="text-sm">🗣️</span>
-                <p className="text-[11px] font-black text-[#2A0066] leading-tight">
-                  Taught in Bangla
-                </p>
-              </div>
+              {/* Badge 2: Google reviews (Top Right) */}
+              <a
+                href={GOOGLE_REVIEWS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="absolute z-20 h-11 w-[calc(50%-1.5rem)] sm:w-[11rem] bg-white/95 backdrop-blur-md px-2 min-[380px]:px-2.5 sm:px-3.5 rounded-2xl shadow-xl border border-white/60 flex items-center gap-1.5 min-[380px]:gap-2 top-3 right-3 sm:top-6 sm:right-6 hover:bg-white transition"
+              >
+                <div className="w-6 h-6 sm:w-7 sm:h-7 shrink-0 rounded-lg flex items-center justify-center shadow-md bg-amber-50">
+                  <Star size={15} className="fill-amber-400 text-amber-400" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[9px] font-bold text-slate-400 uppercase leading-none">Read our</p>
+                  <p className="text-[10px] max-[340px]:text-[9px] sm:text-[11px] font-black text-slate-900 leading-tight whitespace-nowrap">Google Reviews</p>
+                </div>
+              </a>
 
-              {/* Floating Badge 3: 1-on-1 Mentor (Bottom Left) */}
-              <div className="absolute bottom-5 left-5 z-20 bg-white/95 backdrop-blur-md px-3.5 py-2.5 rounded-2xl shadow-xl border border-white/60 flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-emerald-500 flex items-center justify-center text-white shadow-md">
+              {/* Badge 3: Personal Trainer (Bottom Left) */}
+              <div className="absolute z-20 h-11 w-[calc(50%-1.5rem)] sm:w-[11rem] bg-white/95 backdrop-blur-md px-2 min-[380px]:px-2.5 sm:px-3.5 rounded-2xl shadow-xl border border-white/60 flex items-center gap-2 bottom-3 left-3 sm:bottom-5 sm:left-5">
+                <div className="w-6 h-6 sm:w-7 sm:h-7 shrink-0 rounded-lg flex items-center justify-center shadow-md bg-emerald-500 text-white">
                   <UserCheck size={16} />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <p className="text-[9px] font-bold text-slate-400 uppercase leading-none">Practice</p>
-                  <p className="text-xs font-black text-slate-900 leading-tight">Personal Trainer</p>
+                  <p className="text-[10px] max-[340px]:text-[9px] sm:text-[11px] font-black text-slate-900 leading-tight whitespace-nowrap">Personal Trainer</p>
+                </div>
+              </div>
+
+              {/* Badge 4: Taught in Bangla (Bottom Right) */}
+              <div className="absolute z-20 h-11 w-[calc(50%-1.5rem)] sm:w-[11rem] bg-white/95 backdrop-blur-md px-2 min-[380px]:px-2.5 sm:px-3.5 rounded-2xl shadow-xl border border-white/60 flex items-center gap-2 bottom-3 right-3 sm:bottom-5 sm:right-5">
+                <div className="w-6 h-6 sm:w-7 sm:h-7 shrink-0 rounded-lg flex items-center justify-center shadow-md bg-[#2A0066]/10 text-sm">
+                  <span>🗣️</span>
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[9px] font-bold text-slate-400 uppercase leading-none">Language</p>
+                  <p className="text-[10px] max-[340px]:text-[9px] sm:text-[11px] font-black text-slate-900 leading-tight whitespace-nowrap">Taught in Bangla</p>
                 </div>
               </div>
             </div>
