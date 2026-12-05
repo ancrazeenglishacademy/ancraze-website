@@ -1,6 +1,6 @@
-// Measurement IDs. Add the Meta Pixel ID below when you have it.
+// Measurement IDs for Google Analytics and the Meta Pixel.
 export const GA_MEASUREMENT_ID = "G-ZF55BZ91VZ";
-export const META_PIXEL_ID = "";
+export const META_PIXEL_ID = "1468168282134657";
 
 type Win = Window & {
   gtag?: (...args: unknown[]) => void;
