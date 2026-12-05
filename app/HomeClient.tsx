@@ -39,6 +39,7 @@ import {
 import Link from "next/link";
 import { headingLines } from "@/lib/headingLines";
 import { blogPosts } from "@/lib/blogPosts";
+import { trackEvent } from "@/lib/analytics";
 import { useState, useEffect } from "react";
 import Cookies from "js-cookie";
 import studentAvatar from "@/public/student-avatar.png";
@@ -1306,6 +1307,7 @@ function ContactSection() {
       });
 
       setSubmitSuccess(true);
+      trackEvent("enquiry_form_submit", { course: String(formData.course || ""), page_path: window.location.pathname }, "Lead");
 
       // 2. Also open WhatsApp with pre-filled message for instant connection
       const text = encodeURIComponent(

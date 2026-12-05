@@ -58,7 +58,14 @@ export default function PrivacyPolicy() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-gray-900 mb-3">4. Contact Us</h2>
+            <h2 className="text-xl font-semibold text-gray-900 mb-3">4. Website Analytics</h2>
+            <p className="leading-relaxed">
+              Our website (www.ancraze.com) uses Google Analytics, and may use the Meta Pixel, to understand how visitors use the site, such as which pages are read and when the Enroll Now, WhatsApp or enquiry buttons are used. These tools use cookies and similar technologies. This applies to the website only, not to the learning app. You can block these cookies in your browser settings.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-xl font-semibold text-gray-900 mb-3">5. Contact Us</h2>
             <p className="leading-relaxed mb-6">
               If you have questions or comments about this notice, you may email us or visit our website.
             </p>
