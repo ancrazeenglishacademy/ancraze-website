@@ -12,6 +12,7 @@ import {
   Download,
   Phone, 
   UserCheck,
+  Star,
   Clock,
   MessageSquare,
   Award,
@@ -40,6 +41,7 @@ import Link from "next/link";
 import { headingLines } from "@/lib/headingLines";
 import { blogPosts } from "@/lib/blogPosts";
 import { trackEvent } from "@/lib/analytics";
+import { GOOGLE_RATING, GOOGLE_REVIEW_COUNT, GOOGLE_REVIEWS_URL } from "@/lib/googleReviews";
 import { useState, useEffect } from "react";
 import Cookies from "js-cookie";
 import studentAvatar from "@/public/student-avatar.png";
@@ -364,6 +366,20 @@ function Hero() {
                   <p className="text-xs font-black text-slate-900 leading-tight">20 Codes Method</p>
                 </div>
               </div>
+
+              {/* Floating Badge: Google rating (Top Right), linked to the real Google profile */}
+              <a
+                href={GOOGLE_REVIEWS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="absolute top-[4.5rem] right-4 sm:top-6 sm:right-6 z-20 bg-white/95 backdrop-blur-md px-3.5 py-2 rounded-2xl shadow-xl border border-white/60 flex items-center gap-2 hover:bg-white transition"
+              >
+                <Star size={15} className="fill-amber-400 text-amber-400" />
+                <div>
+                  <p className="text-[9px] font-bold text-slate-400 uppercase leading-none">Google reviews</p>
+                  <p className="text-xs font-black text-slate-900 leading-tight">{GOOGLE_RATING} · {GOOGLE_REVIEW_COUNT} reviews</p>
+                </div>
+              </a>
 
               {/* Floating Badge 2: Speech Bubble (Bottom Right) */}
               <div className="absolute bottom-5 right-5 z-20 bg-white/95 backdrop-blur-md px-3.5 py-2.5 rounded-2xl shadow-xl border border-white/60 flex items-center gap-2">
