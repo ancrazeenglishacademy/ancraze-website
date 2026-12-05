@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { useState, useEffect } from "react";
+import { trackEvent } from "@/lib/analytics";
 import {
   Phone,
   Mail,
@@ -91,6 +92,7 @@ export default function ContactPage() {
       });
 
       setSubmitSuccess(true);
+      trackEvent("enquiry_form_submit", { course: String(formData.course || ""), page_path: window.location.pathname }, "Lead");
       const text = encodeURIComponent(
         `Hello Ancraze! My name is ${formData.fullName}.\nPhone: ${formData.phone}\nInterested in: ${formData.course}\nMessage: ${formData.message || "I want to enquire about spoken English training."}`
       );

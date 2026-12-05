@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
 import ScrollToTop from "./componets/ScrollToTop";
+import Analytics from "./componets/Analytics";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -205,6 +206,7 @@ export default function RootLayout({
         suppressHydrationWarning
       >
         <ScrollToTop />
+        <Analytics />
         {children}
       </body>
     </html>
