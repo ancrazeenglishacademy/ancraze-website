@@ -1,6 +1,15 @@
 // Add new articles here: they appear on /blog and in the sitemap automatically.
 export const blogPosts = [
   {
+    slug: "common-english-mistakes-bengali-speakers",
+    title: "Common English Mistakes Bengali Speakers Make",
+    description:
+      "Do you make these 10 common English mistakes? See the wrong and correct sentences with Bengali meaning, and learn to fix them.",
+    author: "Ancraze English Academy",
+    date: "2026-12-05",
+    dateLabel: "5 December 2026",
+  },
+  {
     slug: "daily-use-english-sentences-bengali-meaning",
     title: "100 Daily English Sentences with Bengali Meaning",
     description:
