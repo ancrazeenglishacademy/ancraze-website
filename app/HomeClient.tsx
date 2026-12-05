@@ -357,13 +357,13 @@ function Hero() {
               </div>
 
               {/* Badge 1: 20 Codes (Top Left) */}
-              <div className="absolute z-20 h-[3.25rem] w-[calc(50%-1.25rem)] sm:w-[12.5rem] bg-white/95 backdrop-blur-md px-2 min-[380px]:px-2.5 sm:px-3.5 rounded-2xl shadow-xl border border-white/60 flex items-center gap-1.5 min-[380px]:gap-2 top-3 left-3 sm:top-6 sm:left-6">
-                <div className="w-6 h-6 min-[380px]:w-7 min-[380px]:h-7 sm:w-8 sm:h-8 shrink-0 rounded-lg flex items-center justify-center shadow-md bg-[#2A0066] text-white font-black text-xs">
+              <div className="absolute z-20 h-11 w-[calc(50%-1.5rem)] sm:w-[11rem] bg-white/95 backdrop-blur-md px-2 min-[380px]:px-2.5 sm:px-3.5 rounded-2xl shadow-xl border border-white/60 flex items-center gap-1.5 min-[380px]:gap-2 top-3 left-3 sm:top-6 sm:left-6">
+                <div className="w-6 h-6 sm:w-7 sm:h-7 shrink-0 rounded-lg flex items-center justify-center shadow-md bg-[#2A0066] text-white font-black text-xs">
                   20
                 </div>
                 <div className="min-w-0">
                   <p className="text-[9px] font-bold text-slate-400 uppercase leading-none">Method</p>
-                  <p className="text-[10px] max-[340px]:text-[9px] min-[380px]:text-[11px] sm:text-xs font-black text-slate-900 leading-tight whitespace-nowrap">20 Codes Method</p>
+                  <p className="text-[10px] max-[340px]:text-[9px] sm:text-[11px] font-black text-slate-900 leading-tight whitespace-nowrap">20 Codes Method</p>
                 </div>
               </div>
 
@@ -372,36 +372,36 @@ function Hero() {
                 href={GOOGLE_REVIEWS_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="absolute z-20 h-[3.25rem] w-[calc(50%-1.25rem)] sm:w-[12.5rem] bg-white/95 backdrop-blur-md px-2 min-[380px]:px-2.5 sm:px-3.5 rounded-2xl shadow-xl border border-white/60 flex items-center gap-1.5 min-[380px]:gap-2 top-3 right-3 sm:top-6 sm:right-6 hover:bg-white transition"
+                className="absolute z-20 h-11 w-[calc(50%-1.5rem)] sm:w-[11rem] bg-white/95 backdrop-blur-md px-2 min-[380px]:px-2.5 sm:px-3.5 rounded-2xl shadow-xl border border-white/60 flex items-center gap-1.5 min-[380px]:gap-2 top-3 right-3 sm:top-6 sm:right-6 hover:bg-white transition"
               >
-                <div className="w-6 h-6 min-[380px]:w-7 min-[380px]:h-7 sm:w-8 sm:h-8 shrink-0 rounded-lg flex items-center justify-center shadow-md bg-amber-50">
+                <div className="w-6 h-6 sm:w-7 sm:h-7 shrink-0 rounded-lg flex items-center justify-center shadow-md bg-amber-50">
                   <Star size={15} className="fill-amber-400 text-amber-400" />
                 </div>
                 <div className="min-w-0">
                   <p className="text-[9px] font-bold text-slate-400 uppercase leading-none">Read our</p>
-                  <p className="text-[10px] max-[340px]:text-[9px] min-[380px]:text-[11px] sm:text-xs font-black text-slate-900 leading-tight whitespace-nowrap">Google Reviews</p>
+                  <p className="text-[10px] max-[340px]:text-[9px] sm:text-[11px] font-black text-slate-900 leading-tight whitespace-nowrap">Google Reviews</p>
                 </div>
               </a>
 
               {/* Badge 3: Personal Trainer (Bottom Left) */}
-              <div className="absolute z-20 h-[3.25rem] w-[calc(50%-1.25rem)] sm:w-[12.5rem] bg-white/95 backdrop-blur-md px-2 min-[380px]:px-2.5 sm:px-3.5 rounded-2xl shadow-xl border border-white/60 flex items-center gap-2 bottom-3 left-3 sm:bottom-5 sm:left-5">
-                <div className="w-6 h-6 min-[380px]:w-7 min-[380px]:h-7 sm:w-8 sm:h-8 shrink-0 rounded-lg flex items-center justify-center shadow-md bg-emerald-500 text-white">
+              <div className="absolute z-20 h-11 w-[calc(50%-1.5rem)] sm:w-[11rem] bg-white/95 backdrop-blur-md px-2 min-[380px]:px-2.5 sm:px-3.5 rounded-2xl shadow-xl border border-white/60 flex items-center gap-2 bottom-3 left-3 sm:bottom-5 sm:left-5">
+                <div className="w-6 h-6 sm:w-7 sm:h-7 shrink-0 rounded-lg flex items-center justify-center shadow-md bg-emerald-500 text-white">
                   <UserCheck size={16} />
                 </div>
                 <div className="min-w-0">
                   <p className="text-[9px] font-bold text-slate-400 uppercase leading-none">Practice</p>
-                  <p className="text-[10px] max-[340px]:text-[9px] min-[380px]:text-[11px] sm:text-xs font-black text-slate-900 leading-tight whitespace-nowrap">Personal Trainer</p>
+                  <p className="text-[10px] max-[340px]:text-[9px] sm:text-[11px] font-black text-slate-900 leading-tight whitespace-nowrap">Personal Trainer</p>
                 </div>
               </div>
 
               {/* Badge 4: Taught in Bangla (Bottom Right) */}
-              <div className="absolute z-20 h-[3.25rem] w-[calc(50%-1.25rem)] sm:w-[12.5rem] bg-white/95 backdrop-blur-md px-2 min-[380px]:px-2.5 sm:px-3.5 rounded-2xl shadow-xl border border-white/60 flex items-center gap-2 bottom-3 right-3 sm:bottom-5 sm:right-5">
-                <div className="w-6 h-6 min-[380px]:w-7 min-[380px]:h-7 sm:w-8 sm:h-8 shrink-0 rounded-lg flex items-center justify-center shadow-md bg-[#2A0066]/10 text-sm">
+              <div className="absolute z-20 h-11 w-[calc(50%-1.5rem)] sm:w-[11rem] bg-white/95 backdrop-blur-md px-2 min-[380px]:px-2.5 sm:px-3.5 rounded-2xl shadow-xl border border-white/60 flex items-center gap-2 bottom-3 right-3 sm:bottom-5 sm:right-5">
+                <div className="w-6 h-6 sm:w-7 sm:h-7 shrink-0 rounded-lg flex items-center justify-center shadow-md bg-[#2A0066]/10 text-sm">
                   <span>🗣️</span>
                 </div>
                 <div className="min-w-0">
                   <p className="text-[9px] font-bold text-slate-400 uppercase leading-none">Language</p>
-                  <p className="text-[10px] max-[340px]:text-[9px] min-[380px]:text-[11px] sm:text-xs font-black text-slate-900 leading-tight whitespace-nowrap">Taught in Bangla</p>
+                  <p className="text-[10px] max-[340px]:text-[9px] sm:text-[11px] font-black text-slate-900 leading-tight whitespace-nowrap">Taught in Bangla</p>
                 </div>
               </div>
             </div>
