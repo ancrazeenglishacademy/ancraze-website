@@ -1293,6 +1293,7 @@ function FAQSection() {
                 </button>
                 {/* Answers stay in the HTML so search engines can read them */}
                 <div
+                  lang={faq.lang}
                   className={`${isOpen ? "block" : "hidden"} px-6 pb-5 pt-1 text-xs sm:text-sm text-slate-600 font-normal leading-relaxed border-t border-slate-200/60 bg-white`}
                 >
                   {faq.a}
