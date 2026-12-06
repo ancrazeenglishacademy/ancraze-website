@@ -3,7 +3,8 @@ import { blogPosts } from "@/lib/blogPosts";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://www.ancraze.com";
-  const now = new Date();
+  // Update this date only when the pages actually change
+  const now = new Date("2026-12-06");
 
   const routes: MetadataRoute.Sitemap = [
     {

@@ -94,6 +94,7 @@ export default function LandingPage({ initialCourses = [] }: { initialCourses?: 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 font-sans overflow-x-hidden selection:bg-[#2A0066]/10 selection:text-[#2A0066]">
       <Navbar hasFaculties={faculties.length > 0} />
+      <main>
       <Hero />
       <WhatIsAncraze />
       <OurCourses initialCourses={initialCourses} onOpenCourseModal={(course) => setSelectedCourseDetail(course)} />
@@ -105,6 +106,7 @@ export default function LandingPage({ initialCourses = [] }: { initialCourses?: 
       {faculties.length > 0 && <OurFaculties faculties={faculties} />}
       <FAQSection />
       <ContactSection />
+      </main>
       <Footer hasFaculties={faculties.length > 0} />
 
       {/* Course Detail Modal */}
@@ -239,7 +241,7 @@ function Hero() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
           {/* Left Text Column */}
           <motion.div
-            initial={{ opacity: 0, y: 25 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7 }}
             className="lg:col-span-7 flex flex-col gap-6 text-center lg:text-left"
@@ -305,7 +307,7 @@ function Hero() {
                     <path d="M104.6 499l280.8-161.2-60.1-60.1L104.6 499z" fill="#7db700" />
                   </svg>
                   <div className="text-left">
-                    <p className="text-[8px] font-semibold text-slate-400 leading-tight uppercase">GET IT ON</p>
+                    <p className="text-[8px] font-semibold text-slate-500 leading-tight uppercase">GET IT ON</p>
                     <p className="text-xs font-black text-slate-900 leading-tight">Google Play</p>
                   </div>
                 </a>
@@ -321,7 +323,7 @@ function Hero() {
                     <path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z" />
                   </svg>
                   <div className="text-left">
-                    <p className="text-[8px] font-semibold text-slate-400 leading-tight uppercase">Download on</p>
+                    <p className="text-[8px] font-semibold text-slate-500 leading-tight uppercase">Download on</p>
                     <p className="text-xs font-black text-slate-900 leading-tight">App Store</p>
                   </div>
                 </a>
@@ -331,7 +333,7 @@ function Hero() {
 
           {/* Right Image / Hero Showcase Column */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
+            initial={false}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8, delay: 0.2 }}
             className="lg:col-span-5 relative flex items-center justify-center"
@@ -350,7 +352,7 @@ function Hero() {
                   src={studentAvatar}
                   alt="Ancraze Student Brand Avatar"
                   fill
-                  unoptimized
+                  sizes="(max-width: 640px) 90vw, 430px"
                   className="object-contain object-bottom drop-shadow-[0_20px_35px_rgba(0,0,0,0.55)] select-none pointer-events-none"
                   priority
                 />
@@ -1000,7 +1002,7 @@ function AboutUs() {
             <div className="p-7 sm:p-8 rounded-3xl bg-white border border-slate-200/90 shadow-sm hover:shadow-xl hover:shadow-[#2A0066]/5 transition-all flex flex-col justify-between">
               <span className="text-4xl font-black text-[#2A0066]">20</span>
               <div className="mt-4">
-                <h4 className="text-sm font-bold text-slate-900">Innovative Codes</h4>
+                <h3 className="text-sm font-bold text-slate-900">Innovative Codes</h3>
                 <p className="text-xs text-slate-500 mt-1 leading-relaxed">
                   Structured sentence formation methodology without memorising rules.
                 </p>
@@ -1010,7 +1012,7 @@ function AboutUs() {
             <div className="p-7 sm:p-8 rounded-3xl bg-[#2A0066] text-white shadow-xl shadow-[#2A0066]/20 flex flex-col justify-between">
               <span className="text-4xl font-black text-white">1-on-1</span>
               <div className="mt-4">
-                <h4 className="text-sm font-bold text-purple-200">Personal Trainers</h4>
+                <h3 className="text-sm font-bold text-purple-200">Personal Trainers</h3>
                 <p className="text-xs text-purple-200/70 mt-1 leading-relaxed">
                   Daily individual speaking practice, corrections & feedback.
                 </p>
@@ -1020,7 +1022,7 @@ function AboutUs() {
             <div className="p-7 sm:p-8 rounded-3xl bg-white border border-slate-200/90 shadow-sm hover:shadow-xl hover:shadow-[#2A0066]/5 transition-all flex flex-col justify-between">
               <span className="text-4xl font-black text-emerald-600">24/7</span>
               <div className="mt-4">
-                <h4 className="text-sm font-bold text-slate-900">Ancraze App</h4>
+                <h3 className="text-sm font-bold text-slate-900">Ancraze App</h3>
                 <p className="text-xs text-slate-500 mt-1 leading-relaxed">
                   Access lessons, exercises & practice materials anytime.
                 </p>
@@ -1030,7 +1032,7 @@ function AboutUs() {
             <div className="p-7 sm:p-8 rounded-3xl bg-white border border-slate-200/90 shadow-sm hover:shadow-xl hover:shadow-[#2A0066]/5 transition-all flex flex-col justify-between">
               <span className="text-4xl font-black text-[#2A0066]">300+</span>
               <div className="mt-4">
-                <h4 className="text-sm font-bold text-slate-900">Essential Verbs</h4>
+                <h3 className="text-sm font-bold text-slate-900">Essential Verbs</h3>
                 <p className="text-xs text-slate-500 mt-1 leading-relaxed">
                   Master critical everyday English verbs and their practical usage.
                 </p>
@@ -1225,28 +1227,31 @@ function FAQSection() {
       a: "Ancraze is an online spoken English academy that helps Bengali-speaking learners develop practical English-speaking skills through lessons taught in Bangla, our 20 Codes Method, dedicated personal trainers, and structured daily practice.",
     },
     {
-      q: "2. Is the course taught in Bangla language?",
-      a: "Yes! All video lessons, grammar concepts, and explanations are taught in simple Bangla language so that you can understand sentence formation clearly and start speaking English naturally without confusion or fear.",
-    },
-    {
-      q: "3. What are the 20 Codes?",
+      q: "2. What are the 20 Codes?",
       a: "The 20 Codes Method is our structured learning methodology designed to help learners understand sentence formation and develop their speaking skills systematically without memorising complex grammar rules.",
     },
     {
-      q: "4. Is the course completely online?",
-      a: "Yes. Lessons and learning materials are accessed through the 24/7 Ancraze App, with individual speaking practice and live sessions conducted online according to your selected course.",
-    },
-    {
-      q: "5. Do I get a personal speaking trainer?",
+      q: "3. Do I get a personal speaking trainer?",
       a: "Yes! Personal trainer speaking practice is available in our trainer-guided courses with dedicated 1-on-1 daily speaking practice options.",
     },
     {
-      q: "6. Will I receive a certificate?",
-      a: "Yes. Our courses include an official course completion certificate, subject to applicable completion requirements.",
+      q: "4. How can I enrol?",
+      a: "Click any 'ENROLL NOW' button to connect directly with our admissions team on WhatsApp Business, and we will get you onboarded immediately.",
     },
     {
-      q: "7. How can I enrol?",
-      a: "Click any 'ENROLL NOW' button to connect directly with our admissions team on WhatsApp Business, and we will get you onboarded immediately.",
+      q: "৫. কোর্স কি বাংলায় পড়ানো হয়?",
+      a: "হ্যাঁ। সব ভিডিও লেসন, গ্রামার ও বাক্য গঠনের ব্যাখ্যা সহজ বাংলায় দেওয়া হয়, যাতে ভয় বা বিভ্রান্তি ছাড়াই ইংরেজি বলা শুরু করা যায়।",
+      lang: "bn",
+    },
+    {
+      q: "৬. কোর্সটি কি সম্পূর্ণ অনলাইন?",
+      a: "হ্যাঁ। ক্লাস ও শেখার উপকরণ আনক্রেজ অ্যাপের মাধ্যমে পাওয়া যায়, আর কথা বলার অনুশীলন অনলাইনে হয়।",
+      lang: "bn",
+    },
+    {
+      q: "৭. কারা এই কোর্স করতে পারেন?",
+      a: "ছাত্রছাত্রী, চাকরিপ্রার্থী, গৃহিণী এবং কর্মরত পেশাজীবী — যাঁরাই ইংরেজিতে আত্মবিশ্বাসের সঙ্গে কথা বলতে চান, তাঁরা ভর্তি হতে পারেন।",
+      lang: "bn",
     },
   ];
 
@@ -1271,6 +1276,7 @@ function FAQSection() {
             return (
               <div
                 key={faq.q}
+                lang={faq.lang}
                 className="rounded-2xl border border-slate-200 bg-slate-50/50 overflow-hidden transition-all"
               >
                 <button
@@ -1297,6 +1303,7 @@ function FAQSection() {
     </section>
   );
 }
+
 
 // ==========================================
 // 11. CONTACT US & QUICK ENQUIRY (PAGE 8)
@@ -1489,7 +1496,7 @@ function ContactSection() {
                   <div className="w-12 h-12 rounded-full bg-emerald-500 text-white flex items-center justify-center mx-auto shadow-lg shadow-emerald-500/20">
                     <CheckCircle2 size={24} />
                   </div>
-                  <h4 className="text-lg font-black text-emerald-900">Enquiry Submitted!</h4>
+                  <h3 className="text-lg font-black text-emerald-900">Enquiry Submitted!</h3>
                   <p className="text-xs text-emerald-700 max-w-sm mx-auto">
                     Thank you! We have opened WhatsApp to connect you directly with our counsellor.
                   </p>
@@ -1633,9 +1640,9 @@ function Footer({ hasFaculties = false }: { hasFaculties?: boolean }) {
 
           {/* Quick Links */}
           <div className="lg:col-span-3 space-y-4">
-            <h4 className="text-xs font-black uppercase tracking-widest text-purple-300">
+            <h3 className="text-xs font-black uppercase tracking-widest text-purple-300">
               Quick Links
-            </h4>
+            </h3>
             <ul className="space-y-2.5 text-xs font-bold text-purple-100/80">
               <li>
                 <Link href="/" className="hover:text-white transition">Home</Link>
@@ -1671,9 +1678,9 @@ function Footer({ hasFaculties = false }: { hasFaculties?: boolean }) {
 
           {/* Download & Contact */}
           <div className="lg:col-span-4 space-y-4">
-            <h4 className="text-xs font-black uppercase tracking-widest text-purple-300">
+            <h3 className="text-xs font-black uppercase tracking-widest text-purple-300">
               Download Our App
-            </h4>
+            </h3>
             <div className="flex flex-col gap-2 pt-1">
               <a
                 href={PLAYSTORE_URL}
@@ -1773,9 +1780,9 @@ function CourseDetailModal({
           <div className="p-6 sm:p-7 overflow-y-auto space-y-6">
             {/* Overview */}
             <div>
-              <h4 className="text-xs font-black uppercase tracking-wider text-slate-400 mb-2">
+              <h3 className="text-xs font-black uppercase tracking-wider text-slate-400 mb-2">
                 Overview
-              </h4>
+              </h3>
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
                 {course.overview}
               </p>
@@ -1802,9 +1809,9 @@ function CourseDetailModal({
             {/* Course Features */}
             {course.features && course.features.length > 0 && (
               <div>
-                <h4 className="text-xs font-black uppercase tracking-wider text-slate-400 mb-2.5">
+                <h3 className="text-xs font-black uppercase tracking-wider text-slate-400 mb-2.5">
                   Course Features & What You Will Receive
-                </h4>
+                </h3>
                 <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-700">
                   {course.features.map((feat, idx) => (
                     <li key={idx} className="flex items-start gap-2">
@@ -1819,9 +1826,9 @@ function CourseDetailModal({
             {/* What You Will Experience */}
             {course.experience && course.experience.length > 0 && (
               <div className="space-y-3">
-                <h4 className="text-xs font-black uppercase tracking-wider text-slate-400">
+                <h3 className="text-xs font-black uppercase tracking-wider text-slate-400">
                   What You Will Experience
-                </h4>
+                </h3>
                 <div className="space-y-3">
                   {course.experience.map((exp, idx) => (
                     <div
@@ -1844,9 +1851,9 @@ function CourseDetailModal({
             {/* Who Should Join */}
             {course.whoShouldJoin && (
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-                <h4 className="text-[10px] font-black uppercase tracking-wider text-slate-400 mb-1">
+                <h3 className="text-[10px] font-black uppercase tracking-wider text-slate-400 mb-1">
                   Who Should Join?
-                </h4>
+                </h3>
                 <p className="text-xs text-slate-700 leading-relaxed font-medium">
                   {course.whoShouldJoin}
                 </p>

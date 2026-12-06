@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     siteName: "Ancraze English Academy",
     images: [
       {
-        url: "/student-avatar.png",
+        url: "/og-image.png",
         width: 1200,
         height: 630,
         alt: "Ancraze Spoken English Courses",
