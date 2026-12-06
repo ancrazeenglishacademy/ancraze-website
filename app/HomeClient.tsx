@@ -105,7 +105,6 @@ export default function LandingPage({ initialCourses = [] }: { initialCourses?: 
       <DownloadAppSection />
       {faculties.length > 0 && <OurFaculties faculties={faculties} />}
       <FAQSection />
-      <BengaliSection />
       <ContactSection />
       </main>
       <Footer hasFaculties={faculties.length > 0} />
@@ -1228,28 +1227,31 @@ function FAQSection() {
       a: "Ancraze is an online spoken English academy that helps Bengali-speaking learners develop practical English-speaking skills through lessons taught in Bangla, our 20 Codes Method, dedicated personal trainers, and structured daily practice.",
     },
     {
-      q: "2. Is the course taught in Bangla language?",
-      a: "Yes! All video lessons, grammar concepts, and explanations are taught in simple Bangla language so that you can understand sentence formation clearly and start speaking English naturally without confusion or fear.",
-    },
-    {
-      q: "3. What are the 20 Codes?",
+      q: "2. What are the 20 Codes?",
       a: "The 20 Codes Method is our structured learning methodology designed to help learners understand sentence formation and develop their speaking skills systematically without memorising complex grammar rules.",
     },
     {
-      q: "4. Is the course completely online?",
-      a: "Yes. Lessons and learning materials are accessed through the 24/7 Ancraze App, with individual speaking practice and live sessions conducted online according to your selected course.",
-    },
-    {
-      q: "5. Do I get a personal speaking trainer?",
+      q: "3. Do I get a personal speaking trainer?",
       a: "Yes! Personal trainer speaking practice is available in our trainer-guided courses with dedicated 1-on-1 daily speaking practice options.",
     },
     {
-      q: "6. Will I receive a certificate?",
-      a: "Yes. Our courses include an official course completion certificate, subject to applicable completion requirements.",
+      q: "4. How can I enrol?",
+      a: "Click any 'ENROLL NOW' button to connect directly with our admissions team on WhatsApp Business, and we will get you onboarded immediately.",
     },
     {
-      q: "7. How can I enrol?",
-      a: "Click any 'ENROLL NOW' button to connect directly with our admissions team on WhatsApp Business, and we will get you onboarded immediately.",
+      q: "৫. কোর্স কি বাংলায় পড়ানো হয়?",
+      a: "হ্যাঁ। সব ভিডিও লেসন, গ্রামার ও বাক্য গঠনের ব্যাখ্যা সহজ বাংলায় দেওয়া হয়, যাতে ভয় বা বিভ্রান্তি ছাড়াই ইংরেজি বলা শুরু করা যায়।",
+      lang: "bn",
+    },
+    {
+      q: "৬. কোর্সটি কি সম্পূর্ণ অনলাইন?",
+      a: "হ্যাঁ। ক্লাস ও শেখার উপকরণ আনক্রেজ অ্যাপের মাধ্যমে পাওয়া যায়, আর কথা বলার অনুশীলন অনলাইনে হয়।",
+      lang: "bn",
+    },
+    {
+      q: "৭. কারা এই কোর্স করতে পারেন?",
+      a: "ছাত্রছাত্রী, চাকরিপ্রার্থী, গৃহিণী এবং কর্মরত পেশাজীবী — যাঁরাই ইংরেজিতে আত্মবিশ্বাসের সঙ্গে কথা বলতে চান, তাঁরা ভর্তি হতে পারেন।",
+      lang: "bn",
     },
   ];
 
@@ -1274,6 +1276,7 @@ function FAQSection() {
             return (
               <div
                 key={faq.q}
+                lang={faq.lang}
                 className="rounded-2xl border border-slate-200 bg-slate-50/50 overflow-hidden transition-all"
               >
                 <button
@@ -1301,57 +1304,6 @@ function FAQSection() {
   );
 }
 
-
-// ==========================================
-// BENGALI INTRO + FAQ (needs review by a Bengali-speaking trainer)
-// ==========================================
-function BengaliSection() {
-  const faqs = [
-    {
-      q: "আনক্রেজ (Ancraze) কী?",
-      a: "আনক্রেজ একটি অনলাইন স্পোকেন ইংলিশ অ্যাকাডেমি। এখানে বাংলাভাষী শিক্ষার্থীরা বাংলায় বোঝানো ক্লাসের মাধ্যমে ইংরেজি বলা শেখে।",
-    },
-    {
-      q: "কোর্স কি বাংলায় পড়ানো হয়?",
-      a: "হ্যাঁ। সব ভিডিও লেসন, গ্রামার ও বাক্য গঠনের ব্যাখ্যা সহজ বাংলায় দেওয়া হয়, যাতে ভয় বা বিভ্রান্তি ছাড়াই ইংরেজি বলা শুরু করা যায়।",
-    },
-    {
-      q: "২০ কোডস মেথড কী?",
-      a: "২০ কোডস মেথড আমাদের নিজস্ব শেখার পদ্ধতি। এর মাধ্যমে জটিল গ্রামারের নিয়ম মুখস্থ না করেই ধাপে ধাপে ইংরেজি বাক্য তৈরি করা শেখা যায়।",
-    },
-    {
-      q: "কোর্সটি কি সম্পূর্ণ অনলাইন?",
-      a: "হ্যাঁ। ক্লাস ও শেখার উপকরণ আনক্রেজ অ্যাপের মাধ্যমে পাওয়া যায়, আর কথা বলার অনুশীলন অনলাইনে হয়।",
-    },
-    {
-      q: "কারা এই কোর্স করতে পারেন?",
-      a: "ছাত্রছাত্রী, চাকরিপ্রার্থী, গৃহিণী এবং কর্মরত পেশাজীবী — যাঁরাই ইংরেজিতে আত্মবিশ্বাসের সঙ্গে কথা বলতে চান, তাঁরা ভর্তি হতে পারেন।",
-    },
-  ];
-
-  return (
-    <section id="bengali" lang="bn" className="py-24 bg-slate-50 border-b border-slate-200/70">
-      <div className="max-w-[960px] mx-auto px-5 sm:px-6">
-        <div className="text-center space-y-4 mb-12">
-          <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
-            বাংলায় ইংরেজি বলা শিখুন
-          </h2>
-          <p className="text-slate-600 text-base sm:text-lg font-medium leading-relaxed">
-            আনক্রেজ ইংলিশ অ্যাকাডেমি পশ্চিমবঙ্গ ও কলকাতার বাংলাভাষী শিক্ষার্থীদের জন্য অনলাইন স্পোকেন ইংলিশ কোর্স দেয়। সব ক্লাস বাংলায় বোঝানো হয়, সঙ্গে থাকে ২০ কোডস মেথড এবং ট্রেনার-গাইডেড কোর্সে ব্যক্তিগত ট্রেনারের সঙ্গে কথা বলার অনুশীলন।
-          </p>
-        </div>
-        <div className="space-y-3.5">
-          {faqs.map((faq) => (
-            <div key={faq.q} className="rounded-2xl border border-slate-200 bg-white p-6">
-              <h3 className="font-bold text-slate-900 text-base">{faq.q}</h3>
-              <p className="mt-2 text-sm text-slate-600 leading-relaxed">{faq.a}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
 
 // ==========================================
 // 11. CONTACT US & QUICK ENQUIRY (PAGE 8)
