@@ -1276,7 +1276,6 @@ function FAQSection() {
             return (
               <div
                 key={faq.q}
-                lang={faq.lang}
                 className="rounded-2xl border border-slate-200 bg-slate-50/50 overflow-hidden transition-all"
               >
                 <button
@@ -1284,7 +1283,10 @@ function FAQSection() {
                   onClick={() => setOpenIndex(isOpen ? null : index)}
                   className="w-full px-6 py-4.5 text-left flex items-center justify-between gap-4 font-bold text-slate-900 text-sm sm:text-base hover:text-[#2A0066] transition cursor-pointer"
                 >
-                  <span>{faq.q}</span>
+                  <span>
+                    <span lang="en">{faq.q.slice(0, 3)}</span>
+                    <span lang={faq.lang}>{faq.q.slice(3)}</span>
+                  </span>
                   <div className="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center shrink-0 text-slate-500">
                     {isOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                   </div>
