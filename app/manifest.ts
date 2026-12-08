@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Ancraze English Academy",
     short_name: "Ancraze",
-    description: "Best Spoken English Course in Bangla Language with 20 Codes Method",
+    description: "Online Spoken English Course in Bangla with 20 Codes Method",
     start_url: "/",
     display: "standalone",
     background_color: "#ffffff",

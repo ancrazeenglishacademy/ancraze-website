@@ -41,7 +41,7 @@ import Link from "next/link";
 import { headingLines } from "@/lib/headingLines";
 import { blogPosts } from "@/lib/blogPosts";
 import { trackEvent } from "@/lib/analytics";
-import { GOOGLE_REVIEWS_URL } from "@/lib/googleReviews";
+import { GOOGLE_REVIEWS_URL, WRITE_REVIEW_URL } from "@/lib/googleReviews";
 import { useState, useEffect } from "react";
 import Cookies from "js-cookie";
 import studentAvatar from "@/public/student-avatar.png";
@@ -249,7 +249,7 @@ function Hero() {
             {/* Pill Tag */}
             <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-[#2A0066]/10 border border-[#2A0066]/20 rounded-full text-[#2A0066] text-xs font-black tracking-wide mx-auto lg:mx-0 w-fit">
               <Sparkles size={14} className="text-[#2A0066]" />
-              <span>Best Spoken English Course in Bangla Language</span>
+              <span>Online Spoken English Course in Bangla</span>
             </div>
 
             {/* Main Headline */}
@@ -1728,6 +1728,7 @@ function Footer({ hasFaculties = false }: { hasFaculties?: boolean }) {
           <div className="flex items-center gap-6 text-[11px] text-purple-300/60 font-medium">
             <Link href="/privacy" className="hover:text-white transition">Privacy Policy</Link>
             <Link href="#home" className="hover:text-white transition">Terms & Conditions</Link>
+            <a href={WRITE_REVIEW_URL} target="_blank" rel="noopener noreferrer" className="hover:text-white transition">Write a Google review</a>
           </div>
         </div>
       </div>
