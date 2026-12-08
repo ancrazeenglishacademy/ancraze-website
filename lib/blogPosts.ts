@@ -1,6 +1,15 @@
 // Add new articles here: they appear on /blog and in the sitemap automatically.
 export const blogPosts = [
   {
+    slug: "english-for-job-interviews-bengali-speakers",
+    title: "English for Job Interviews: Common Questions and Easy Answers",
+    description:
+      "Prepare for your English job interview with 7 common questions, easy sample answers, useful sentences and a 7-day practice plan.",
+    author: "Ancraze English Academy",
+    date: "2026-12-08",
+    dateLabel: "8 December 2026",
+  },
+  {
     slug: "common-english-mistakes-bengali-speakers",
     title: "Common English Mistakes Bengali Speakers Make",
     description:

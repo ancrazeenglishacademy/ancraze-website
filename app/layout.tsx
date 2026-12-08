@@ -116,7 +116,7 @@ export default function RootLayout({
         logo: `${SITE_URL}/logo.png`,
         image: `${SITE_URL}/og-image.png`,
         description:
-          "Best Spoken English Course in Bangla Language using our 20 Codes Method, personal speaking trainers, and structured daily practice.",
+          "Online Spoken English Course in Bangla using our 20 Codes Method, personal speaking trainers, and structured daily practice.",
         telephone: "+91 93824 52699",
         email: "Ancrazeenglishacademy@gmail.com",
         address: {

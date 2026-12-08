@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { WRITE_REVIEW_URL } from "@/lib/googleReviews";
 import { Instagram, Facebook, Youtube, Smartphone } from "lucide-react";
 
 const PHONE_NUMBER = "+91 93824 52699";
@@ -159,6 +160,7 @@ export default function Footer({ hasFaculties = false }: FooterProps) {
           <div className="flex items-center gap-6 text-[11px] text-purple-300/60 font-medium">
             <Link href="/privacy" className="hover:text-white transition">Privacy Policy</Link>
             <Link href="/contact" className="hover:text-white transition">Contact</Link>
+            <a href={WRITE_REVIEW_URL} target="_blank" rel="noopener noreferrer" className="hover:text-white transition">Write a Google review</a>
           </div>
         </div>
       </div>
