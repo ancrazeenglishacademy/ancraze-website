@@ -16,8 +16,10 @@ import {
   CheckCircle2,
   AlertCircle,
   Receipt,
+  Download,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { downloadInvoicePdf } from "@/lib/invoicePdf";
 
 interface FinanceRecord {
   id: string;
@@ -244,6 +246,7 @@ export default function SuperAdminFinancesPage() {
                   <th className="px-6 py-4">Payment Method</th>
                   <th className="px-6 py-4">Status</th>
                   <th className="px-6 py-4">Date</th>
+                  <th className="px-6 py-4 text-right">Invoice</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -296,6 +299,31 @@ export default function SuperAdminFinancesPage() {
                     </td>
                     <td className="px-6 py-4 text-xs text-slate-400 font-medium">
                       {new Date(r.createdAt).toLocaleDateString()}
+                    </td>
+                    <td className="px-6 py-4 text-right">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          downloadInvoicePdf({
+                            invoiceNumber: r.invoiceNumber || `INV-${r.id.slice(0, 6).toUpperCase()}`,
+                            studentName: r.studentName || "Customer",
+                            studentEmail: (r as any).studentEmail || null,
+                            studentLoginId: (r as any).studentLoginId || null,
+                            courseTitle: r.courseTitle || null,
+                            title: r.title,
+                            amount: r.amount,
+                            currency: r.currency,
+                            paymentMethod: r.paymentMethod,
+                            status: r.status,
+                            createdAt: r.createdAt,
+                            notes: r.notes || null,
+                          })
+                        }
+                        className="px-2.5 py-1.5 bg-[#2A0066]/10 hover:bg-[#2A0066] text-[#2A0066] hover:text-white rounded-xl text-[11px] font-bold transition inline-flex items-center gap-1"
+                        title="Download Branded Invoice PDF"
+                      >
+                        <Download size={13} /> PDF
+                      </button>
                     </td>
                   </tr>
                 ))}

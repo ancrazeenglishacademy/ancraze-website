@@ -18,8 +18,11 @@ import {
   ArrowRight,
   ChevronDown,
   X,
+  Download,
+  Receipt,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { downloadInvoicePdf } from "@/lib/invoicePdf";
 
 interface Course {
   id: string;
@@ -45,6 +48,8 @@ export default function StudentRegistrationPage() {
   const [selectedTrainer, setSelectedTrainer] = useState("");
   const [initialFee, setInitialFee] = useState("");
   const [paymentStatus, setPaymentStatus] = useState<"completed" | "pending">("completed");
+  const [paymentMethod, setPaymentMethod] = useState("UPI / Online");
+  const [createInvoice, setCreateInvoice] = useState(true);
   const [isTrainerPreviewAccount, setIsTrainerPreviewAccount] = useState(false);
   const [courseDropdownOpen, setCourseDropdownOpen] = useState(false);
   const [courseSearch, setCourseSearch] = useState("");
@@ -52,6 +57,7 @@ export default function StudentRegistrationPage() {
 
   // Success Slip State
   const [registeredStudent, setRegisteredStudent] = useState<any | null>(null);
+  const [registeredInvoice, setRegisteredInvoice] = useState<any | null>(null);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -104,6 +110,10 @@ export default function StudentRegistrationPage() {
 
     try {
       setLoading(true);
+      const selectedCourseTitles = courses
+        .filter((c) => selectedCourses.includes(c.id))
+        .map((c) => c.title);
+
       const res = await fetch("/api/students", {
         method: "POST",
         headers: {
@@ -115,9 +125,12 @@ export default function StudentRegistrationPage() {
           email,
           phone,
           enrolledCourses: selectedCourses,
+          courseTitles: selectedCourseTitles,
           trainerId: selectedTrainer || null,
           initialFee: initialFee ? Number(initialFee) : 0,
           paymentStatus,
+          paymentMethod,
+          createInvoice,
           isTrainerPreviewAccount,
         }),
       });
@@ -126,6 +139,7 @@ export default function StudentRegistrationPage() {
       if (!res.ok) throw new Error(data.error || "Failed to register student");
 
       setRegisteredStudent(data.student);
+      setRegisteredInvoice(data.invoice || null);
 
       // Reset form
       setFullName("");
@@ -390,34 +404,67 @@ export default function StudentRegistrationPage() {
               )}
             </div>
 
-            {/* Fee Collection */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-              <div>
-                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">
-                  Admission Fee (₹)
-                </label>
-                <input
-                  type="number"
-                  placeholder="e.g. 4500"
-                  value={initialFee}
-                  onChange={(e) => setInitialFee(e.target.value)}
-                  className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 outline-none focus:border-[#2A0066]"
-                />
+            {/* Fee Collection & Invoice */}
+            <div className="space-y-4 pt-2">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">
+                    Admission Fee (₹)
+                  </label>
+                  <input
+                    type="number"
+                    placeholder="e.g. 4500"
+                    value={initialFee}
+                    onChange={(e) => setInitialFee(e.target.value)}
+                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 outline-none focus:border-[#2A0066]"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">
+                    Payment Method
+                  </label>
+                  <select
+                    value={paymentMethod}
+                    onChange={(e) => setPaymentMethod(e.target.value)}
+                    className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 outline-none"
+                  >
+                    <option value="UPI / Online">UPI / Online</option>
+                    <option value="Cash">Cash</option>
+                    <option value="Bank Transfer">Bank Transfer</option>
+                    <option value="Card">Card</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">
+                    Payment Status
+                  </label>
+                  <select
+                    value={paymentStatus}
+                    onChange={(e: any) => setPaymentStatus(e.target.value)}
+                    className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 outline-none"
+                  >
+                    <option value="completed">Paid in Full</option>
+                    <option value="pending">Outstanding / Partial</option>
+                  </select>
+                </div>
               </div>
 
-              <div>
-                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">
-                  Payment Status
-                </label>
-                <select
-                  value={paymentStatus}
-                  onChange={(e: any) => setPaymentStatus(e.target.value)}
-                  className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 outline-none"
-                >
-                  <option value="completed">Paid in Full</option>
-                  <option value="pending">Outstanding / Partial</option>
-                </select>
-              </div>
+              <label className="flex items-center gap-2.5 p-3 bg-amber-50/80 border border-amber-200/80 rounded-2xl cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={createInvoice}
+                  onChange={(e) => setCreateInvoice(e.target.checked)}
+                  className="w-4 h-4 rounded text-[#2A0066] focus:ring-[#2A0066] cursor-pointer"
+                />
+                <div>
+                  <p className="text-xs font-black text-slate-900">Create Fee Invoice (PDF Ready)</p>
+                  <p className="text-[11px] text-slate-600">
+                    Logs this admission in the Finance module and generates a branded Ancraze PDF invoice.
+                  </p>
+                </div>
+              </label>
             </div>
 
             {/* Trainer Preview Account Checkbox */}
@@ -480,6 +527,41 @@ export default function StudentRegistrationPage() {
                 </div>
 
                 <div className="space-y-2 pt-2">
+                  {registeredInvoice && (
+                    <div className="p-3.5 bg-white/10 rounded-2xl border border-white/15 space-y-2 mb-2">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="text-purple-200 font-bold flex items-center gap-1.5">
+                          <Receipt size={14} /> {registeredInvoice.invoiceNumber}
+                        </span>
+                        <span className="font-black text-amber-300">
+                          ₹{Number(registeredInvoice.amount || 0).toLocaleString("en-IN")}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          downloadInvoicePdf({
+                            invoiceNumber: registeredInvoice.invoiceNumber,
+                            studentName: registeredStudent.fullName,
+                            studentEmail: registeredStudent.email,
+                            studentLoginId: registeredStudent.loginId,
+                            studentPhone: registeredStudent.phone,
+                            courseTitle: registeredInvoice.courseTitle,
+                            title: registeredInvoice.title,
+                            amount: registeredInvoice.amount,
+                            currency: registeredInvoice.currency,
+                            paymentMethod: registeredInvoice.paymentMethod,
+                            status: registeredInvoice.status,
+                            createdAt: registeredInvoice.createdAt,
+                          })
+                        }
+                        className="w-full py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-xl text-xs font-black uppercase tracking-wider transition shadow-md flex items-center justify-center gap-2"
+                      >
+                        <Download size={15} /> Download Branded Invoice PDF
+                      </button>
+                    </div>
+                  )}
+
                   <button
                     onClick={copyCredentials}
                     className="w-full py-3 bg-white text-[#2A0066] hover:bg-slate-100 rounded-xl text-xs font-black uppercase tracking-wider transition shadow-md flex items-center justify-center gap-2"

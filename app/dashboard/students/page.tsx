@@ -21,9 +21,12 @@ import {
   CheckSquare,
   Square,
   ShieldCheck,
+  Download,
+  Receipt,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
+import { downloadInvoicePdf } from "@/lib/invoicePdf";
 
 interface Student {
   id: string;
@@ -68,7 +71,15 @@ export default function StudentsPage() {
   const [email, setEmail] = useState("");
   const [selectedCourses, setSelectedCourses] = useState<string[]>([]);
   const [selectedTrainer, setSelectedTrainer] = useState<string>("");
+  const [initialFee, setInitialFee] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState("UPI / Online");
+  const [paymentStatus, setPaymentStatus] = useState<"completed" | "pending">("completed");
+  const [createInvoice, setCreateInvoice] = useState(true);
   const [isTrainerPreviewAccount, setIsTrainerPreviewAccount] = useState(false);
+  const [createdSummary, setCreatedSummary] = useState<{
+    student: any;
+    invoice: any;
+  } | null>(null);
 
   // Bulk Selection & Bulk Edit states
   const [selectedStudentIds, setSelectedStudentIds] = useState<string[]>([]);
@@ -141,6 +152,10 @@ export default function StudentsPage() {
 
     setModalLoading(true);
     try {
+      const courseTitles = courses
+        .filter((c) => selectedCourses.includes(c.id))
+        .map((c) => c.title);
+
       const response = await fetch("/api/students", {
         method: "POST",
         headers: {
@@ -151,7 +166,12 @@ export default function StudentsPage() {
           fullName,
           email,
           enrolledCourses: selectedCourses,
+          courseTitles,
           trainerId: selectedTrainer || null,
+          initialFee: initialFee ? Number(initialFee) : 0,
+          paymentMethod,
+          paymentStatus,
+          createInvoice,
           isTrainerPreviewAccount,
         }),
       });
@@ -159,12 +179,16 @@ export default function StudentsPage() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Failed to add student");
 
-      alert(`Student added successfully!\nLogin ID: ${data.student.loginId}`);
       setShowAddModal(false);
+      setCreatedSummary({
+        student: data.student,
+        invoice: data.invoice || null,
+      });
       setFullName("");
       setEmail("");
       setSelectedCourses([]);
       setSelectedTrainer("");
+      setInitialFee("");
       setIsTrainerPreviewAccount(false);
       fetchStudents();
     } catch (err: any) {
@@ -995,6 +1019,63 @@ export default function StudentsPage() {
                     </div>
                   </div>
 
+                  {/* Fee & Invoice */}
+                  <div className="space-y-3 p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div>
+                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-1">
+                          Fee Amount (₹)
+                        </label>
+                        <input
+                          type="number"
+                          placeholder="e.g. 4500"
+                          value={initialFee}
+                          onChange={(e) => setInitialFee(e.target.value)}
+                          className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-900 outline-none focus:border-[#2A0066]"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-1">
+                          Method
+                        </label>
+                        <select
+                          value={paymentMethod}
+                          onChange={(e) => setPaymentMethod(e.target.value)}
+                          className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 outline-none"
+                        >
+                          <option value="UPI / Online">UPI / Online</option>
+                          <option value="Cash">Cash</option>
+                          <option value="Bank Transfer">Bank Transfer</option>
+                          <option value="Card">Card</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-1">
+                          Status
+                        </label>
+                        <select
+                          value={paymentStatus}
+                          onChange={(e: any) => setPaymentStatus(e.target.value)}
+                          className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 outline-none"
+                        >
+                          <option value="completed">Paid</option>
+                          <option value="pending">Pending</option>
+                        </select>
+                      </div>
+                    </div>
+                    <label className="flex items-center gap-2.5 cursor-pointer pt-1">
+                      <input
+                        type="checkbox"
+                        checked={createInvoice}
+                        onChange={(e) => setCreateInvoice(e.target.checked)}
+                        className="w-4 h-4 rounded text-[#2A0066] focus:ring-[#2A0066]"
+                      />
+                      <span className="text-xs font-bold text-slate-700">
+                        Create Fee Invoice (Downloadable Branded PDF)
+                      </span>
+                    </label>
+                  </div>
+
                   {/* Trainer Preview Account Checkbox */}
                   <div className="p-4 bg-purple-50/70 border border-purple-200/80 rounded-2xl flex items-start gap-3">
                     <input
@@ -1033,6 +1114,98 @@ export default function StudentsPage() {
                   </div>
                 </form>
               </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* Created Student & Invoice Modal */}
+      <AnimatePresence>
+        {createdSummary && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              className="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-slate-100 space-y-5"
+            >
+              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div>
+                  <h3 className="text-lg font-black text-slate-900 tracking-tight">
+                    Student Account Created
+                  </h3>
+                  <p className="text-xs text-slate-500 font-medium">
+                    Credentials & fee receipt ready
+                  </p>
+                </div>
+                <button
+                  onClick={() => setCreatedSummary(null)}
+                  className="p-2 text-slate-400 hover:text-slate-600 rounded-xl bg-slate-50"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+
+              <div className="p-4 bg-purple-50/70 border border-purple-200 rounded-2xl space-y-2 text-xs">
+                <div className="flex justify-between">
+                  <span className="text-slate-500 font-bold">Student:</span>
+                  <span className="font-bold text-slate-900">{createdSummary.student?.fullName}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-500 font-bold">Email:</span>
+                  <span className="font-bold text-slate-900">{createdSummary.student?.email}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-500 font-bold">Login ID:</span>
+                  <span className="font-mono font-black text-[#2A0066] text-sm">
+                    {createdSummary.student?.loginId}
+                  </span>
+                </div>
+              </div>
+
+              {createdSummary.invoice && (
+                <div className="p-4 bg-amber-50/80 border border-amber-200 rounded-2xl space-y-3">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-bold text-slate-700 flex items-center gap-1.5">
+                      <Receipt size={14} className="text-amber-600" />
+                      {createdSummary.invoice.invoiceNumber}
+                    </span>
+                    <span className="font-black text-slate-900">
+                      ₹{Number(createdSummary.invoice.amount || 0).toLocaleString("en-IN")}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      downloadInvoicePdf({
+                        invoiceNumber: createdSummary.invoice.invoiceNumber,
+                        studentName: createdSummary.student.fullName,
+                        studentEmail: createdSummary.student.email,
+                        studentLoginId: createdSummary.student.loginId,
+                        studentPhone: createdSummary.student.phone,
+                        courseTitle: createdSummary.invoice.courseTitle,
+                        title: createdSummary.invoice.title,
+                        amount: createdSummary.invoice.amount,
+                        currency: createdSummary.invoice.currency,
+                        paymentMethod: createdSummary.invoice.paymentMethod,
+                        status: createdSummary.invoice.status,
+                        createdAt: createdSummary.invoice.createdAt,
+                      })
+                    }
+                    className="w-full py-2.5 bg-[#2A0066] hover:opacity-95 text-white rounded-xl text-xs font-black uppercase tracking-wider transition flex items-center justify-center gap-2"
+                  >
+                    <Download size={14} /> Download Invoice PDF
+                  </button>
+                </div>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setCreatedSummary(null)}
+                className="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition"
+              >
+                Done
+              </button>
             </motion.div>
           </div>
         )}

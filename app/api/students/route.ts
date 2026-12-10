@@ -368,6 +368,9 @@ export async function POST(request: NextRequest) {
       customLoginId,
       initialFee,
       paymentStatus,
+      paymentMethod,
+      courseTitles,
+      createInvoice,
       isTrainerPreviewAccount,
       trainerPreviewAccount,
     } = body;
@@ -510,22 +513,37 @@ export async function POST(request: NextRequest) {
       .doc(userRecord.uid)
       .set(studentData);
 
-    // If an initial fee was recorded, log it in financials
-    if (initialFee && Number(initialFee) > 0) {
+    // If an initial fee was recorded (or createInvoice is true), log it in financials
+    let createdInvoice: Record<string, any> | null = null;
+    const numericFee = initialFee ? Number(initialFee) : 0;
+    if (numericFee > 0 || createInvoice === true) {
       try {
-        await (adminDb as any).collection("finances").add({
+        const invoiceNumber = `INV-${Date.now().toString().slice(-6)}`;
+        const resolvedCourseTitle = Array.isArray(courseTitles) && courseTitles.length > 0
+          ? courseTitles.join(", ")
+          : null;
+        const financeRecord = {
           type: "revenue",
           title: `Admission Fee - ${fullName}`,
-          amount: Number(initialFee),
+          amount: numericFee,
           currency: "INR",
           studentId: userRecord.uid,
           studentName: fullName,
+          studentEmail: normalizedEmail,
+          studentLoginId: loginId,
           courseId: enrolledCourses?.[0] || null,
+          courseTitle: resolvedCourseTitle,
           status: paymentStatus || "completed",
-          paymentMethod: "Admission Intake",
-          invoiceNumber: `INV-${Date.now().toString().slice(-6)}`,
+          paymentMethod: paymentMethod || "UPI / Online",
+          invoiceNumber,
           createdAt: new Date(),
-        });
+        };
+        const finRef = await (adminDb as any).collection("finances").add(financeRecord);
+        createdInvoice = {
+          id: finRef.id,
+          ...financeRecord,
+          createdAt: financeRecord.createdAt.toISOString(),
+        };
       } catch (finErr) {
         console.warn("Could not auto-log admission finance record", finErr);
       }
@@ -536,6 +554,7 @@ export async function POST(request: NextRequest) {
         success: true,
         message: "Student registered successfully",
         student: studentData,
+        invoice: createdInvoice,
       },
       { status: 201 },
     );
