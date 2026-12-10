@@ -100,6 +100,8 @@ export async function POST(request: NextRequest) {
       loginId: userData.loginId || null,
       role: "trainer",
       isBlocked: userData.isBlocked || false,
+      enrolledCourses: Array.isArray(userData.enrolledCourses) ? userData.enrolledCourses : [],
+      phone: userData.phone || null,
       photoURL: userData.photoURL || null,
     };
 

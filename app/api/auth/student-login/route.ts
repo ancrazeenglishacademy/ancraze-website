@@ -168,15 +168,21 @@ export async function POST(request: NextRequest) {
         const idToken = authData.idToken;
 
         // Build full user payload from DB to store in cookie
+        const resolvedRole = userData.role || 'student';
         const userPayload = {
             uid,
             email: authData.email,
             fullName: userData.fullName || '',
             loginId: userData.loginId || loginId,
-            role: 'student',
-            isTrainerPreviewAccount: Boolean(userData.isTrainerPreviewAccount || userData.trainerPreviewAccount),
+            role: resolvedRole,
+            isTrainerPreviewAccount: Boolean(
+                resolvedRole === 'trainer' ||
+                userData.isTrainerPreviewAccount ||
+                userData.trainerPreviewAccount
+            ),
             isBlocked: userData.isBlocked || false,
             enrolledCourses,
+            phone: userData.phone || null,
             deviceId: deviceId || userData.deviceId || null,
             deviceName: resolvedDeviceName || userData.deviceName || null,
             deviceManufacturer: resolvedManufacturer || userData.deviceManufacturer || null,
@@ -210,7 +216,7 @@ export async function POST(request: NextRequest) {
         response.cookies.set('userData', JSON.stringify(userPayload), cookieOptions);
 
         response.cookies.set('authToken', idToken, { ...cookieOptions, httpOnly: true });
-        response.cookies.set('role', 'student', cookieOptions);
+        response.cookies.set('role', resolvedRole, cookieOptions);
         response.cookies.set('uid', uid, { ...cookieOptions, httpOnly: true });
         response.cookies.set('fullName', userData.fullName || '', cookieOptions);
         response.cookies.set('email', authData.email || '', cookieOptions);

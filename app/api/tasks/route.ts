@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { adminDb } from "@/lib/firebaseAdmin";
+import { adminDb, isApiOrBearerAuthorized } from "@/lib/firebaseAdmin";
 
 const checkApiKey = (request: NextRequest) => {
   const apiKey = request.headers.get("x-api-key");
@@ -17,7 +17,7 @@ const checkApiKey = (request: NextRequest) => {
  * Supports filtering by studentId or trainerId
  */
 export async function GET(request: NextRequest) {
-  if (!checkApiKey(request)) {
+  if (!(await isApiOrBearerAuthorized(request))) {
     return NextResponse.json({ error: "Invalid API Key" }, { status: 401 });
   }
 
@@ -218,7 +218,7 @@ async function unlockNextThreeDaysOnTaskCompletion(options: {
  * POST /api/tasks
  */
 export async function POST(request: NextRequest) {
-  if (!checkApiKey(request)) {
+  if (!(await isApiOrBearerAuthorized(request))) {
     return NextResponse.json({ error: "Invalid API Key" }, { status: 401 });
   }
 
@@ -314,7 +314,7 @@ export async function POST(request: NextRequest) {
  * PATCH /api/tasks
  */
 export async function PATCH(request: NextRequest) {
-  if (!checkApiKey(request)) {
+  if (!(await isApiOrBearerAuthorized(request))) {
     return NextResponse.json({ error: "Invalid API Key" }, { status: 401 });
   }
 

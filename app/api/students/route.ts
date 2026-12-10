@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { adminAuth, adminDb, getActiveAuthUserSets, isUserPresentInAuth } from "@/lib/firebaseAdmin";
+import { adminAuth, adminDb, getActiveAuthUserSets, isUserPresentInAuth, isApiOrBearerAuthorized } from "@/lib/firebaseAdmin";
 
 // Simple in-memory rate limiter
 const rateLimitMap = new Map<string, { count: number; lastRequest: number }>();
@@ -55,7 +55,7 @@ const generateLoginId = () => {
 };
 
 export async function GET(request: NextRequest) {
-  if (!checkApiKey(request)) {
+  if (!(await isApiOrBearerAuthorized(request))) {
     return NextResponse.json({ error: "Invalid API Key" }, { status: 401 });
   }
 
@@ -552,7 +552,7 @@ export async function POST(request: NextRequest) {
 }
 
 export async function PATCH(request: NextRequest) {
-  if (!checkApiKey(request)) {
+  if (!(await isApiOrBearerAuthorized(request))) {
     return NextResponse.json({ error: "Invalid API Key" }, { status: 401 });
   }
 

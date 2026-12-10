@@ -55,12 +55,15 @@ export async function GET(
       if (
         userRole === "admin" ||
         userRole === "superadmin" ||
-        userRole === "trainer" ||
         userData.isTrainerPreviewAccount === true ||
         userData.trainerPreviewAccount === true
       ) {
         isEnrolled = true;
         isAdminOrTrainer = true;
+      } else if (userRole === "trainer") {
+        const hasAssignedCourses = Array.isArray(userData.enrolledCourses);
+        isEnrolled = hasAssignedCourses ? userEnrolledCourses.includes(id) : true;
+        isAdminOrTrainer = isEnrolled;
       } else if (userEnrolledCourses.includes(id)) {
         isEnrolled = true;
       }
@@ -116,12 +119,15 @@ export async function GET(
       if (
         userRole === "admin" ||
         userRole === "superadmin" ||
-        userRole === "trainer" ||
         userData.isTrainerPreviewAccount === true ||
         userData.trainerPreviewAccount === true
       ) {
         isEnrolled = true;
         isAdminOrTrainer = true;
+      } else if (userRole === "trainer") {
+        const hasAssignedCourses = Array.isArray(userData.enrolledCourses);
+        isEnrolled = hasAssignedCourses ? userEnrolledCourses.includes(id) : true;
+        isAdminOrTrainer = isEnrolled;
       } else if (userEnrolledCourses.includes(id)) {
         isEnrolled = true;
       }

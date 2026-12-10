@@ -104,9 +104,9 @@ export async function PATCH(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { userId, role, phone } = body;
+    const { userId, role, phone, enrolledCourses, loginId } = body;
 
-    if (!userId || (!role && phone === undefined)) {
+    if (!userId || (!role && phone === undefined && enrolledCourses === undefined && !loginId)) {
       return NextResponse.json(
         { error: "User ID and at least one field to update are required" },
         { status: 400 },
@@ -126,6 +126,16 @@ export async function PATCH(request: NextRequest) {
     }
     if (phone !== undefined) {
       updateData.phone = typeof phone === "string" ? phone.trim() : "";
+    }
+    if (enrolledCourses !== undefined && Array.isArray(enrolledCourses)) {
+      updateData.enrolledCourses = enrolledCourses;
+    }
+    if (typeof loginId === "string" && loginId.trim()) {
+      const cleanLoginId = loginId.trim();
+      updateData.loginId = cleanLoginId;
+      if (adminAuth && cleanLoginId.length >= 6) {
+        await (adminAuth as any).updateUser(userId, { password: cleanLoginId }).catch(() => {});
+      }
     }
 
     await (adminDb as any).collection("users").doc(userId).update(updateData);

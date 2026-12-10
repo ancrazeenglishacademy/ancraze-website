@@ -314,12 +314,18 @@ export async function GET(request: NextRequest) {
         if (
           uData.role === 'admin' ||
           uData.role === 'superadmin' ||
-          uData.role === 'trainer' ||
           uData.isTrainerPreviewAccount === true ||
           uData.trainerPreviewAccount === true
         ) {
           isAdminOrTrainer = true;
           return true;
+        }
+        if (uData.role === 'trainer') {
+          const hasCourse = Array.isArray(uData.enrolledCourses)
+            ? uData.enrolledCourses.includes(courseId)
+            : true;
+          isAdminOrTrainer = hasCourse;
+          return hasCourse;
         }
         return uData.enrolledCourses && uData.enrolledCourses.includes(courseId);
       };

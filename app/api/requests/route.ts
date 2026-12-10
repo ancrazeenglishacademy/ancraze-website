@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { adminDb } from "@/lib/firebaseAdmin";
+import { adminDb, isApiOrBearerAuthorized } from "@/lib/firebaseAdmin";
 
 const checkApiKey = (request: NextRequest) => {
   const apiKey = request.headers.get("x-api-key");
@@ -56,7 +56,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  if (!checkApiKey(request)) {
+  if (!(await isApiOrBearerAuthorized(request))) {
     return NextResponse.json({ error: "Invalid API Key" }, { status: 401 });
   }
 

@@ -105,4 +105,32 @@ export function isUserPresentInAuth(
   return false;
 }
 
+/**
+ * Authorizes a request via internal `x-api-key` header OR a valid Firebase Auth Bearer ID token.
+ */
+export async function isApiOrBearerAuthorized(
+  request: { headers: { get: (name: string) => string | null } }
+): Promise<boolean> {
+  const apiKey = request.headers.get('x-api-key');
+  const validApiKey =
+    process.env.INTERNAL_API_KEY || process.env.NEXT_PUBLIC_INTERNAL_API_KEY;
+  if (!validApiKey || apiKey === validApiKey) {
+    return true;
+  }
+
+  const authHeader = request.headers.get('authorization') || '';
+  const bearerToken = authHeader.startsWith('Bearer ')
+    ? authHeader.slice(7).trim()
+    : '';
+  if (bearerToken && adminAuth) {
+    try {
+      await adminAuth.verifyIdToken(bearerToken);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  return false;
+}
+
 export default admin;
