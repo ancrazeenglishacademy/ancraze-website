@@ -18,6 +18,7 @@ import {
   ChevronRight,
   LogOut,
   Sparkles,
+  IndianRupee,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
@@ -237,6 +238,7 @@ function SidebarContent({
     { label: "Student Monitoring", href: "/dashboard/monitoring", icon: <Activity size={19} /> },
     { label: "Announcements", href: "/dashboard/communications", icon: <Megaphone size={19} /> },
     { label: "Support & Refunds", href: "/dashboard/support-requests", icon: <HelpCircle size={19} /> },
+    { label: "Finances & Accounting", href: "/dashboard/finances", icon: <IndianRupee size={19} /> },
     { label: "Courses & Days", href: "/dashboard/course", icon: <BookOpen size={19} /> },
   ];
 
